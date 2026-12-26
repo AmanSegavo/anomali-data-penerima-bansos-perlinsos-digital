@@ -27,16 +27,57 @@ Perlinsos Digital bertujuan membuat bantuan sosial lebih tepat sasaran. Proyek i
 
 ## Data Sources
 
+Penelitian menggunakan kombinasi data sekunder, data primer, dan bukti investigatif untuk memperoleh gambaran yang lebih menyeluruh.
+
 * **Statistik Kemiskinan dan Demografi:** Badan Pusat Statistik (BPS) dan Satu Data Indonesia
 * **Anggaran dan Realisasi Transfer Daerah:** DPJK Kementrian Keuangan
 * **Regulasi dan Standar Validasi:** JDIH BPK RI dan Kementrian Sosial
-* **Catatan Audit Sebelumnya:** Laporan Hasil Pemeriksaan (LHP) BPK RI
+* **Catatan Audit:** Laporan Hasil Pemeriksaan (LHP) BPK RI
+
+### 2. Data Primer
+- Wawancara dengan penerima bantuan, masyarakat yang belum terdaftar, pendamping, agen, dan pihak terkait.
+- Survei pengalaman dan hambatan akses masyarakat.
+- Observasi proses layanan dan pendaftaran bantuan sosial.
+
+### 3. Bukti Investigatif
+- Dokumen dan arsip publik yang berkaitan dengan implementasi Perlinsos Digital.
+- Dokumentasi temuan lapangan.
+- Catatan ketidaksesuaian antara regulasi, data, dan pelaksanaan.
+- Bukti elektronik yang diperoleh secara sah dan dapat diverifikasi.
+
+Setiap sumber dan bukti harus memiliki asal-usul yang jelas, tanggal perolehan, metode pengumpulan, serta status verifikasi. Data pribadi yang sensitif tidak dipublikasikan dalam repository.
 
 ## Stages of Work
 
-- [x] Inisialisasi repositori dan struktur proyek
-- [x] Penyusunan rencana penelitian (`docs/01-research-plan.md`)
-- [ ] Pengumpulan regulasi dan alur bisnis sistem Perlinsos Digital
-- [ ] Pengunduhan dataset pembanding (kemiskinan vs alokasi/realisasi KPM)
-- [ ] Eksplorasi data (*Exploratory Data Analysis*) dan deteksi anomali
-- [ ] Penulisan laporan temuan akar masalah
+### Phase 1 — Research Preparation
+- [x] Inisialisasi repository dan struktur proyek.
+- [x] Penyusunan draf awal rencana penelitian.
+- [ ] Penyempurnaan metodologi penelitian dan klasifikasi bukti.
+- [ ] Pengumpulan regulasi dan pemetaan alur bisnis Perlinsos Digital.
+
+### Phase 2 — Data Acquisition
+- [x] Pengumpulan dataset awal BPS tingkat provinsi: kemiskinan dan akses internet (2020–2026), disimpan secara lokal.
+- [ ] Pengumpulan data penyaluran, kuota, jumlah KPM, dan realisasi anggaran.
+- [ ] Pengumpulan dokumen audit dan regulasi pendukung.
+- [ ] Pengumpulan data primer melalui survei, wawancara, dan observasi.
+- [ ] Pengumpulan dan dokumentasi bukti investigatif yang relevan.
+
+### Phase 3 — Data Engineering
+- [x] Menyiapkan lingkungan Apache Airflow menggunakan Docker.
+- [x] Membuat DAG awal dan memastikan DAG terdeteksi Airflow.
+- [ ] Menyelesaikan dan menguji pipeline ETL BPS.
+- [ ] Menerapkan validasi kualitas dan konsistensi data.
+- [ ] Mengintegrasikan dataset dari berbagai sumber.
+- [ ] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL.
+
+### Phase 4 — Analysis and Verification
+- [ ] Exploratory Data Analysis (EDA).
+- [ ] Analisis kesenjangan dan ketepatan sasaran.
+- [ ] Deteksi anomali statistik.
+- [ ] Triangulasi data resmi, data primer, dan bukti investigatif.
+- [ ] Verifikasi temuan dan pemeriksaan faktor alternatif.
+
+### Phase 5 — Reporting
+- [ ] Penyusunan laporan metodologi dan hasil penelitian.
+- [ ] Dokumentasi temuan beserta bukti pendukung.
+- [ ] Penyusunan kesimpulan, keterbatasan, dan rekomendasi.

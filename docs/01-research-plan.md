@@ -97,3 +97,77 @@ Perubahan sebelum dan sesudah tidak otomatis disebabkan oleh sistem. Catat fakto
 ## 7. Keterbatasan
 
 Akses ke data individu kemungkinan terbatas. Tanpa verifikasi lapangan, H1 dan H2 tidak dapat disimpulkan.
+
+## 8. Klasifikasi Sumber dan Bukti Penelitian
+
+Penelitian menggunakan beberapa kategori bukti yang dibedakan berdasarkan asal dan metode perolehannya.
+
+| Kategori | Bentuk Bukti | Metode Perolehan |
+|---|---|---|
+| Data administratif resmi | Statistik BPS, data penyaluran, anggaran | Unduhan portal resmi atau permintaan informasi |
+| Dokumen kebijakan | Regulasi, pedoman teknis, SOP | Telaah dokumen |
+| Data primer | Wawancara, survei, observasi | Penelitian lapangan dengan izin dan persetujuan |
+| Bukti investigatif | Dokumen publik, arsip, catatan ketidaksesuaian, dokumentasi lapangan | Pemeriksaan dan verifikasi independen |
+| Bukti digital forensik | File elektronik, metadata, dan artefak digital yang relevan | Pemeriksaan dengan prosedur yang sah dan terdokumentasi |
+
+Bukti investigatif digunakan untuk menguji konsistensi antara ketentuan resmi, data administratif, dan pelaksanaan di lapangan.
+
+Temuan investigatif tidak otomatis dianggap sebagai fakta terverifikasi. Setiap temuan harus melalui proses pemeriksaan sumber dan triangulasi.
+
+## 9. Pengelolaan dan Verifikasi Bukti
+
+Setiap bukti yang dikumpulkan dicatat dalam inventaris bukti dengan atribut:
+
+- ID bukti.
+- Kategori dan deskripsi bukti.
+- Asal sumber dan pemilik informasi.
+- Tanggal publikasi dan tanggal perolehan.
+- Metode pengumpulan.
+- Wilayah dan periode yang berkaitan.
+- Referensi dokumen atau URL sumber.
+- Hash SHA-256 untuk file digital yang perlu dijaga integritasnya.
+- Status izin, persetujuan, dan anonimisasi.
+- Status verifikasi dan keterbatasan bukti.
+
+Dokumen asli disimpan terpisah dengan akses terbatas. Analisis dilakukan menggunakan salinan kerja yang sesuai dengan kebutuhan perlindungan data.
+
+Untuk bukti digital forensik, metode akuisisi, integritas, dan riwayat penguasaan bukti harus didokumentasikan. Pengumpulan informasi pribadi atau akses sistem tanpa kewenangan tidak diperbolehkan.
+
+### Status temuan
+
+Temuan penelitian dikelompokkan menjadi:
+
+1. **Belum diverifikasi:** informasi atau indikasi awal.
+2. **Terindikasi:** ditemukan ketidaksesuaian yang memerlukan pemeriksaan lebih lanjut.
+3. **Tertriangulasi:** didukung oleh beberapa sumber independen yang relevan.
+4. **Terverifikasi:** telah diperiksa berdasarkan bukti dan kriteria resmi yang dapat dipertanggungjawabkan.
+
+Status tersebut tidak digunakan untuk menyimpulkan pelanggaran hukum tanpa dasar dan kewenangan yang sesuai.
+
+## 10. Triangulasi dan Interpretasi
+
+Proses triangulasi dilakukan dengan membandingkan:
+
+1. Data statistik dan administratif.
+2. Regulasi dan dokumen resmi.
+3. Hasil wawancara dan observasi.
+4. Bukti investigatif yang diperoleh secara sah.
+
+Perbedaan antar-sumber menjadi dasar pemeriksaan lebih lanjut, bukan langsung dianggap sebagai bukti penyimpangan.
+
+Setiap kesimpulan harus menyebutkan sumber pendukung, metode pemeriksaan, tingkat kepastian, dan keterbatasannya.
+
+## 11. Konsistensi Wilayah dan Periode Penelitian
+
+Data BPS yang tersedia pada tahap awal menggunakan tingkat provinsi dengan cakupan 2020–2026.
+
+Sementara itu, studi kasus awal direncanakan di Kabupaten Banyuwangi.
+
+Oleh karena itu:
+
+- Data provinsi digunakan sebagai gambaran konteks regional.
+- Analisis khusus Banyuwangi memerlukan data dengan tingkat wilayah kabupaten.
+- Data sebelum dan sesudah implementasi harus mengikuti periode penerapan yang dapat dibuktikan.
+- Perbedaan definisi, unit pengukuran, dan metode pengumpulan antarperiode harus didokumentasikan.
+
+Analisis pada tingkat provinsi tidak digunakan untuk menarik kesimpulan langsung mengenai kondisi setiap rumah tangga atau kabupaten.
