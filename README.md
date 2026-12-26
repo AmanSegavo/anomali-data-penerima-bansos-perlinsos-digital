@@ -3,13 +3,13 @@ Analisis akar masalah, pola anomali data, dan kesenjangan ketepatan sasaran pene
 
 ## Background
 
-Transformasi digital pada sistem perlindungan social yang bertujuan untuk meningkatkan akurasi penyaluran bantuan agar tepat sasaran. Akan tetapi, temuan anomali data penerima bantuan social menunjukkan masih adanya celah integrasi database, pemuktahiran data di tingkat daerah, maupun validasi silang antar instansi yang berpotensi menimbulkan kebocoran anggaran dan ketidakadilan distribusi.
+Perlinsos Digital bertujuan membuat bantuan sosial lebih tepat sasaran. Proyek ini menguji sejauh mana tujuan itu tercapai, siapa yang terbantu atau terkendala, dan apa risikonya. Status: tahap perencanaan, belum ada temuan.
 
 ## Research Purposes
 
-1. Mengidentifisi titik lemah didalam alur validasi dan pemuktahiran data penerima bansos pada sistem Perlinsos Digital.
-2. Mengukur tingkat ketidaksesuaian antara data penerima bantuan sosial dengan garis dasar statistik kemiskinan resmi.
-3. Memetakan pola *Penerima tidak layak masuk* dan *Warga yang terlewat* berdasarkan data terbuka yang tersedia.
+1. Memetakan alur pendaftaran, verifikasi, pemutakhiran, dan sanggahan.
+2. Menguji perubahan salah sasaran (*inclusion* dan *exclusion error*) berdasarkan kriteria resmi program.
+3. Mengidentifikasi hambatan akses dan perlindungan data warga.
 
 ## Repository Structure
 
