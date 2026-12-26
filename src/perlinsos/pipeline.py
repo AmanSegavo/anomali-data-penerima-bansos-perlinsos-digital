@@ -269,43 +269,304 @@ def integrate_datasets(
         "internet_files": internet["files"],
     }
 
+def create_missing_value_audit(
+    poverty: dict[str, Any],
+    internet: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Membuat inventaris missing value berdasarkan file sumber BPS.
 
-def create_quality_report(integrated: dict[str, Any]) -> dict[str, Any]:
+    Tidak melakukan imputasi atau mengubah nilai dataset.
+    """
+
+    if not poverty.get("validated") or not internet.get("validated"):
+        raise ValueError(
+            "Dataset harus lolos validasi terlebih dahulu"
+        )
+
+    # Memetakan file sumber berdasarkan jenis indikator dan tahun.
+    source_files = {
+        kind: {
+            extract_year(file_path): file_path
+            for file_path in discover_source_files(kind)
+        }
+        for kind in ["kemiskinan", "internet"]
+    }
+
+    years = sorted(
+        set(poverty["years"]) | set(internet["years"])
+    )
+
+    records: list[dict[str, Any]] = []
+
+    for kind in ["kemiskinan", "internet"]:
+
+        for year in years:
+
+            file_path = source_files[kind].get(year)
+
+            # File sumber tidak tersedia secara lokal.
+            if file_path is None:
+
+                for province in sorted(PROVINCES):
+
+                    records.append({
+                        "tahun": year,
+                        "provinsi": province,
+                        "indikator": kind,
+                        "nilai_asli": None,
+                        "status_missing": (
+                            "source_file_not_found_locally"
+                        ),
+                        "sumber_file": None,
+                    })
+
+                continue
+
+            raw = read_raw_table(file_path)
+            value_column = VALUE_COLUMNS[kind]
+
+            if raw.shape[1] <= value_column:
+                raise ValueError(
+                    f"{file_path.name}: kolom indikator tidak ditemukan"
+                )
+
+            source_data = pd.DataFrame({
+                "provinsi": raw.iloc[:, 0].map(normalize_province),
+                "nilai_asli": raw.iloc[:, value_column],
+            })
+
+            source_data["nilai_numerik"] = (
+                source_data["nilai_asli"].map(parse_number)
+            )
+
+            source_data = source_data[
+                source_data["provinsi"].isin(PROVINCES)
+            ].copy()
+
+            # Hindari pencatatan yang ambigu akibat baris duplikat.
+            if source_data["provinsi"].duplicated().any():
+                raise ValueError(
+                    f"{file_path.name}: ditemukan provinsi duplikat"
+                )
+
+            available_provinces = set(source_data["provinsi"])
+
+            missing_provinces = (
+                set(PROVINCES) - available_provinces
+            )
+
+            # Nama provinsi tidak ditemukan dalam file sumber.
+            for province in sorted(missing_provinces):
+
+                records.append({
+                    "tahun": year,
+                    "provinsi": province,
+                    "indikator": kind,
+                    "nilai_asli": None,
+                    "status_missing": (
+                        "province_row_not_found_in_source"
+                    ),
+                    "sumber_file": file_path.name,
+                })
+
+            # Identifikasi nilai kosong dalam file sumber.
+            missing_rows = source_data[
+                source_data["nilai_numerik"].isna()
+            ]
+
+            for _, row in missing_rows.iterrows():
+
+                original = row["nilai_asli"]
+
+                raw_text = (
+                    str(original).strip()
+                    if pd.notna(original)
+                    else ""
+                )
+
+                if raw_text in {"-", "–", "—"}:
+                    status = "source_marker_missing"
+
+                elif raw_text == "":
+                    status = "blank_in_source"
+
+                elif raw_text.upper() in {"NA", "N/A", "...", ".."}:
+                    status = "source_missing_token"
+
+                else:
+                    status = "unparseable_source_value"
+
+                records.append({
+                    "tahun": year,
+                    "provinsi": row["provinsi"],
+                    "indikator": kind,
+                    "nilai_asli": raw_text,
+                    "status_missing": status,
+                    "sumber_file": file_path.name,
+                })
+
+    # Membentuk DataFrame audit.
+    columns = [
+        "tahun",
+        "provinsi",
+        "indikator",
+        "nilai_asli",
+        "status_missing",
+        "sumber_file",
+    ]
+
+    audit = pd.DataFrame(records, columns=columns)
+
+    if not audit.empty:
+
+        audit = audit.sort_values(
+            ["tahun", "provinsi", "indikator"]
+        ).reset_index(drop=True)
+
+        if audit.duplicated(
+            ["tahun", "provinsi", "indikator"]
+        ).any():
+            raise ValueError(
+                "Audit memiliki kombinasi tahun, provinsi, "
+                "dan indikator yang duplikat"
+            )
+
+    # Menyimpan hasil audit.
+    output_dir = PROCESSED_DIR / "reports"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_dir / "bps_missing_value_audit.csv"
+    temp_path = output_path.with_suffix(".csv.tmp")
+
+    audit.to_csv(
+        temp_path,
+        index=False,
+        encoding="utf-8",
+    )
+
+    os.replace(temp_path, output_path)
+
+    # Menghitung klasifikasi missing value.
+    classification = {
+        str(key): int(value)
+        for key, value in
+        audit["status_missing"].value_counts().items()
+    }
+
+    return {
+        "path": str(output_path),
+        "row_count": int(len(audit)),
+        "classification": classification,
+    }
+
+def create_quality_report(
+    integrated: dict[str, Any],
+    missing_audit: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+
     df = pd.read_parquet(integrated["path"])
+
     if df.empty:
         raise ValueError("Hasil integrasi kosong")
+
     if df.duplicated(KEY_COLUMNS).any():
-        raise ValueError("Hasil integrasi memiliki duplikasi provinsi-tahun")
+        raise ValueError(
+            "Hasil integrasi memiliki duplikasi provinsi-tahun"
+        )
+
+    audit_df = pd.DataFrame()
+    audit_path = None
+
+    if missing_audit and missing_audit.get("path"):
+
+        audit_path = missing_audit["path"]
+
+        audit_df = pd.read_csv(
+            audit_path,
+            dtype=str,
+            keep_default_na=False,
+        )
+
+    # Ringkasan berdasarkan kategori missing value.
+    missing_by_status = {}
+    missing_by_indicator = {}
+
+    if not audit_df.empty:
+
+        missing_by_status = {
+            str(key): int(value)
+            for key, value in
+            audit_df["status_missing"].value_counts().items()
+        }
+
+        grouped = audit_df.groupby(
+            ["indikator", "status_missing"]
+        ).size()
+
+        for (indicator, status), count in grouped.items():
+
+            missing_by_indicator.setdefault(indicator, {})
+
+            missing_by_indicator[indicator][status] = int(count)
 
     report = {
         "dataset": "Perlinsos Digital - BPS provincial indicators",
+
         "row_count": int(len(df)),
         "province_count": int(df["provinsi"].nunique()),
+
         "year_min": integrated["year_min"],
         "year_max": integrated["year_max"],
-        "missing_miskin_persen": int(df["miskin_persen"].isna().sum()),
-        "missing_internet_persen": int(df["internet_persen"].isna().sum()),
+
+        "missing_miskin_persen": int(
+            df["miskin_persen"].isna().sum()
+        ),
+
+        "missing_internet_persen": int(
+            df["internet_persen"].isna().sum()
+        ),
+
         "matched_province_year": integrated["merge_counts"]["both"],
         "poverty_only": integrated["merge_counts"]["poverty_only"],
         "internet_only": integrated["merge_counts"]["internet_only"],
+
+        "missing_value_audit": {
+            "file": audit_path,
+            "row_count": int(len(audit_df)),
+            "by_status": missing_by_status,
+            "by_indicator": missing_by_indicator,
+        },
+
         "source_files": {
             "kemiskinan": integrated["poverty_files"],
             "internet": integrated["internet_files"],
         },
+
         "interpretation_note": (
-            "Perbandingan agregat antarindikator merupakan petunjuk analitis, "
-            "bukan bukti inclusion error atau exclusion error pada individu."
+            "Perbandingan agregat antarindikator merupakan petunjuk "
+            "analitis, bukan bukti inclusion error atau exclusion "
+            "error pada individu. Missing value tidak diimputasi."
         ),
     }
 
     report_dir = PROCESSED_DIR / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
+
     report_path = report_dir / "bps_quality_report.json"
     temp_path = report_path.with_suffix(".json.tmp")
-    temp_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    temp_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
     os.replace(temp_path, report_path)
 
-    return {"path": str(report_path), "report": report}
+    return {
+        "path": str(report_path),
+        "report": report,
+    }
 
 
 def _output_stem(integrated: dict[str, Any]) -> str:
@@ -343,13 +604,33 @@ def save_parquet(integrated: dict[str, Any], quality: dict[str, Any]) -> str:
 
 
 def run_pipeline_locally() -> dict[str, str]:
-    """Run the same ETL stages without Airflow, useful for local debugging."""
-    poverty = validate_dataset(extract_dataset("kemiskinan"))
-    internet = validate_dataset(extract_dataset("internet"))
-    integrated = integrate_datasets(poverty, internet)
-    quality = create_quality_report(integrated)
+
+    poverty = validate_dataset(
+        extract_dataset("kemiskinan")
+    )
+
+    internet = validate_dataset(
+        extract_dataset("internet")
+    )
+
+    integrated = integrate_datasets(
+        poverty,
+        internet,
+    )
+
+    audit = create_missing_value_audit(
+        poverty,
+        internet,
+    )
+
+    quality = create_quality_report(
+        integrated,
+        audit,
+    )
+
     return {
         "csv": save_csv(integrated, quality),
         "parquet": save_parquet(integrated, quality),
         "quality_report": quality["path"],
+        "missing_value_audit": audit["path"],
     }

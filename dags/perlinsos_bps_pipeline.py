@@ -3,15 +3,15 @@ import sys
 
 import pendulum
 
-# The src directory is mounted into every Airflow service in docker-compose.yaml.
 sys.path.insert(0, "/opt/airflow/src")
 
 try:
     from airflow.sdk import dag, task
-except ImportError:  # Compatibility fallback for Airflow 2.x
+except ImportError:
     from airflow.decorators import dag, task
 
 from perlinsos.pipeline import (
+    create_missing_value_audit,
     create_quality_report,
     extract_dataset,
     integrate_datasets,
@@ -37,6 +37,11 @@ from perlinsos.pipeline import (
     tags=["perlinsos", "bps", "etl", "data-quality"],
 )
 def perlinsos_bps_pipeline():
+
+    # =========================
+    # EXTRACTION
+    # =========================
+
     @task(task_id="extract_kemiskinan")
     def extract_kemiskinan():
         return extract_dataset("kemiskinan")
@@ -44,6 +49,10 @@ def perlinsos_bps_pipeline():
     @task(task_id="extract_internet")
     def extract_internet():
         return extract_dataset("internet")
+
+    # =========================
+    # VALIDATION
+    # =========================
 
     @task(task_id="validate_kemiskinan")
     def validate_kemiskinan(extraction):
@@ -53,13 +62,39 @@ def perlinsos_bps_pipeline():
     def validate_internet(extraction):
         return validate_dataset(extraction)
 
+    # =========================
+    # INTEGRATION
+    # =========================
+
     @task(task_id="integrate_data")
     def integrate_data(poverty, internet):
         return integrate_datasets(poverty, internet)
 
+    # =========================
+    # MISSING VALUE AUDIT
+    # =========================
+
+    @task(task_id="missing_value_audit")
+    def build_missing_value_audit(poverty, internet):
+        return create_missing_value_audit(
+            poverty,
+            internet,
+        )
+
+    # =========================
+    # DATA QUALITY REPORT
+    # =========================
+
     @task(task_id="data_quality_report")
-    def data_quality_report(integrated):
-        return create_quality_report(integrated)
+    def data_quality_report(integrated, audit):
+        return create_quality_report(
+            integrated,
+            audit,
+        )
+
+    # =========================
+    # SAVE OUTPUT
+    # =========================
 
     @task(task_id="save_csv")
     def save_as_csv(integrated, quality):
@@ -69,17 +104,31 @@ def perlinsos_bps_pipeline():
     def save_as_parquet(integrated, quality):
         return save_parquet(integrated, quality)
 
-    # Two source branches run independently, then join at integration.
+    # =========================
+    # TASK DEPENDENCIES
+    # =========================
+
     poverty_raw = extract_kemiskinan()
     internet_raw = extract_internet()
 
     poverty_valid = validate_kemiskinan(poverty_raw)
     internet_valid = validate_internet(internet_raw)
 
-    integrated = integrate_data(poverty_valid, internet_valid)
-    quality = data_quality_report(integrated)
+    integrated = integrate_data(
+        poverty_valid,
+        internet_valid,
+    )
 
-    # CSV and Parquet outputs are generated in parallel after quality checks.
+    audit = build_missing_value_audit(
+        poverty_valid,
+        internet_valid,
+    )
+
+    quality = data_quality_report(
+        integrated,
+        audit,
+    )
+
     save_as_csv(integrated, quality)
     save_as_parquet(integrated, quality)
 
