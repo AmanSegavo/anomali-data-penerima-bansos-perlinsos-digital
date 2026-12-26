@@ -239,3 +239,6 @@ __marimo__/
 
 # Local editor settings
 .vscode/
+
+dags/perlinsos_bps_pipeline.py.bak
+src/perlinsos/pipeline.py.bak
