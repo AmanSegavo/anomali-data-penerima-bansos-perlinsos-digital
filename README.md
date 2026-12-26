@@ -14,16 +14,46 @@ Perlinsos Digital bertujuan membuat bantuan sosial lebih tepat sasaran. Proyek i
 ## Repository Structure
 
 ```text
+anomali-data-penerima-bansos-perlinsos-digital/
+│
+├── dags/
+│   └── perlinsos_bps_pipeline.py   # Airflow DAG untuk orkestrasi ETL
+│
 ├── data/
-│   ├── raw/            # Dataset mentah hasil unduhan portal resmi (tidak di-commit)
-│   └── processed/      # Dataset bersih yang siap dianalisis
+│   ├── raw/                       # Dataset mentah (tidak di-commit)
+│   └── processed/                 # Hasil pengolahan (tidak di-commit)
+│
 ├── docs/
-│   └── 01-research-plan.md  # Rencana penelitian, hipotesis, dan pemetaan sumber data
-├── notebooks/          # Jupyter Notebook untuk eksplorasi, pembersihan, dan visualisasi data
-├── src/                # Skrip Python pendukung pengolahan data
-├── .gitignore
+│   └── 01-research-plan.md        # Rencana dan metodologi penelitian
+│
+├── scripts/
+│   └── normalisasi.py             # Entry point pengolahan data
+│
+├── src/
+│   └── perlinsos/
+│       ├── __init__.py
+│       └── pipeline.py            # Logika ETL dan data processing
+│
+├── .dockerignore                  # Docker build exclusions
+├── .gitignore                     # Git exclusions
+├── Dockerfile                     # Custom Airflow image
+├── docker-compose.yaml            # Konfigurasi layanan Docker
+├── requirements.txt               # Python dependencies
+├── INSTALL.md                     # Panduan instalasi pipeline
+├── apply_airflow_upgrade.sh       # Script konfigurasi pipeline
 └── README.md
 ```
+
+### Runtime Directories
+
+Direktori berikut digunakan oleh Docker dan Airflow, tetapi tidak disimpan dalam repository:
+
+- `config/`: konfigurasi Airflow.
+- `logs/`: log eksekusi Airflow.
+- `plugins/`: custom Airflow plugins.
+- `.env`: environment variables dan kredensial lokal.
+
+Dataset mentah dan hasil pengolahan disimpan secara lokal di dalam `data/` dan tidak diunggah ke GitHub.
 
 ## Data Sources
 
