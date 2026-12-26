@@ -1,5 +1,5 @@
 # anomali-data-penerima-bansos-perlinsos-digital
-Analisis akar masalah, pola anomali data, dan kesenjangan ketepatan sasaran penerima bantuan sosial pada sistem Perlinsos Digital.
+Kajian ketepatan sasaran dan akses bantuan sosial pada Perlinsos Digital di Indonesia, berbasis observasi digital mendalam, dokumen, dan data publik.
 
 ## Background
 
@@ -57,25 +57,15 @@ Dataset mentah dan hasil pengolahan disimpan secara lokal di dalam `data/` dan t
 
 ## Data Sources
 
-Penelitian menggunakan kombinasi data sekunder, data primer, dan bukti investigatif untuk memperoleh gambaran yang lebih menyeluruh.
+Penelitian ini dilakukan dari meja melalui observasi digital mendalam dan telaah sumber terbuka (OSINT), tanpa survei, wawancara, atau observasi lapangan. Sistem tertutup tidak diakses, dan data bocoran atau identitas orang lain tidak digunakan.
 
-* **Statistik Kemiskinan dan Demografi:** Badan Pusat Statistik (BPS) dan Satu Data Indonesia
-* **Anggaran dan Realisasi Transfer Daerah:** DPJK Kementrian Keuangan
-* **Regulasi dan Standar Validasi:** JDIH BPK RI dan Kementrian Sosial
-* **Catatan Audit:** Laporan Hasil Pemeriksaan (LHP) BPK RI
+* **Statistik:** Badan Pusat Statistik (BPS) dan Satu Data Indonesia
+* **Anggaran dan penyaluran:** Kementerian Sosial dan Kementerian Keuangan (DJPK untuk transfer daerah)
+* **Regulasi:** JDIH BPK RI dan Kementerian Sosial
+* **Audit dan kajian:** LHP BPK RI, Ombudsman, lembaga riset, dan publikasi akademik
+* **Sumber terbuka:** arsip halaman publik dan pemberitaan, sebagai petunjuk awal yang perlu diverifikasi
 
-### 2. Data Primer
-- Wawancara dengan penerima bantuan, masyarakat yang belum terdaftar, pendamping, agen, dan pihak terkait.
-- Survei pengalaman dan hambatan akses masyarakat.
-- Observasi proses layanan dan pendaftaran bantuan sosial.
-
-### 3. Bukti Investigatif
-- Dokumen dan arsip publik yang berkaitan dengan implementasi Perlinsos Digital.
-- Dokumentasi temuan lapangan.
-- Catatan ketidaksesuaian antara regulasi, data, dan pelaksanaan.
-- Bukti elektronik yang diperoleh secara sah dan dapat diverifikasi.
-
-Setiap sumber dan bukti harus memiliki asal-usul yang jelas, tanggal perolehan, metode pengumpulan, serta status verifikasi. Data pribadi yang sensitif tidak dipublikasikan dalam repository.
+Setiap sumber dicatat asal, tanggal perolehan, dan status verifikasinya. Data pribadi tidak dikumpulkan atau dipublikasikan.
 
 ## Stages of Work
 
@@ -86,11 +76,12 @@ Setiap sumber dan bukti harus memiliki asal-usul yang jelas, tanggal perolehan, 
 - [ ] Pengumpulan regulasi dan pemetaan alur bisnis Perlinsos Digital.
 
 ### Phase 2 — Data Acquisition
-- [x] Pengumpulan dataset awal BPS tingkat provinsi: kemiskinan dan akses internet (2020–2026), disimpan secara lokal.
+- [x] Pengumpulan dataset awal BPS tingkat provinsi: kemiskinan (2020–2026) dan akses internet (2020–2025), disimpan secara lokal.
 - [ ] Pengumpulan data penyaluran, kuota, jumlah KPM, dan realisasi anggaran.
 - [ ] Pengumpulan dokumen audit dan regulasi pendukung.
-- [ ] Pengumpulan data primer melalui survei, wawancara, dan observasi.
-- [ ] Pengumpulan dan dokumentasi bukti investigatif yang relevan.
+- [ ] Pengumpulan dan dokumentasi bukti sumber terbuka yang relevan.
+
+- [ ] Observasi digital berkala atas laman, dokumen, dan arsip publik.
 
 ### Phase 3 — Data Engineering
 - [x] Menyiapkan lingkungan Apache Airflow menggunakan Docker.
@@ -104,7 +95,7 @@ Setiap sumber dan bukti harus memiliki asal-usul yang jelas, tanggal perolehan, 
 - [ ] Exploratory Data Analysis (EDA).
 - [ ] Analisis kesenjangan dan ketepatan sasaran.
 - [ ] Deteksi anomali statistik.
-- [ ] Triangulasi data resmi, data primer, dan bukti investigatif.
+- [ ] Triangulasi data resmi, kajian independen, dan sumber terbuka.
 - [ ] Verifikasi temuan dan pemeriksaan faktor alternatif.
 
 ### Phase 5 — Reporting

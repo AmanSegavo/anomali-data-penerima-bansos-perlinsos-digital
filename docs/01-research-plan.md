@@ -10,12 +10,12 @@
 Perlinsos Digital memadankan data lintas instansi, terhubung dengan Data Tunggal Sosial dan Ekonomi Nasional (DTSEN), dan memakai verifikasi wajah. Penelitian ini menguji manfaat, kendala, dan risikonya tanpa mengandaikan hasil. DTKS dan Regsosek dibahas hanya sebagai latar.
 
 ### Pertanyaan utama
-Sejauh mana Perlinsos Digital mengubah ketepatan sasaran dan akses warga terhadap bantuan sosial, pada kelompok mana, dan apa kendalanya?
+Bagaimana dokumen dan data publik menjelaskan ketepatan sasaran dan akses bantuan sosial pada Perlinsos Digital di Indonesia, dan informasi apa yang belum tersedia?
 
 ### Sub-pertanyaan
 1. Bagaimana alur pendaftaran, verifikasi, pemutakhiran, dan sanggahan menurut aturan yang berlaku?
-2. Bagaimana perubahan *inclusion error* dan *exclusion error* dibanding sebelum Perlinsos Digital?
-3. Kelompok mana yang menghadapi hambatan akses, dan seberapa efektif bantuan agen?
+2. Apa yang ditunjukkan audit dan kajian terbit tentang *inclusion error* dan *exclusion error*?
+3. Bagaimana kemiskinan dan akses internet berbeda antarprovinsi, dan apa kaitannya dengan cakupan pendaftaran jika datanya tersedia?
 4. Data apa yang dipadankan, siapa yang dapat mengaksesnya, dan bagaimana penyalahgunaan ditangani?
 
 ---
@@ -24,12 +24,10 @@ Sejauh mana Perlinsos Digital mengubah ketepatan sasaran dan akses warga terhada
 
 | Kode | Hipotesis | Ukuran | Tidak didukung jika |
 |---|---|---|---|
-| H1 | Proporsi penerima yang tidak memenuhi kriteria turun setelah verifikasi | Persentase pada sampel terverifikasi, sebelum dan sesudah | Proporsi tetap atau naik |
-| H2 | Proporsi keluarga layak yang terlewat turun | Persentase keluarga layak yang tidak menerima | Proporsi tetap atau naik |
-| H3 | Keluarga tanpa gawai atau internet lebih sedikit yang terdaftar | Tingkat pendaftaran per kelompok akses | Tidak ada perbedaan berarti, atau tingkatnya lebih tinggi |
-| H4 | Sanggahan menghasilkan koreksi data dalam batas waktu layanan | Persentase selesai tepat waktu | Sebagian besar terlambat atau tidak diproses |
+| H1 | Provinsi dengan kemiskinan lebih tinggi cenderung memiliki akses internet lebih rendah | Korelasi Spearman per tahun | Korelasi tidak negatif |
+| H2 | Provinsi dengan akses internet lebih rendah memiliki tingkat pendaftaran lebih rendah | Keluarga terdaftar ÷ total keluarga | Tidak ada hubungan positif antara akses dan pendaftaran |
 
-Ambang "perbedaan berarti" dan "sebagian besar" ditetapkan sebelum data dilihat.
+H2 belum dapat diuji sampai data pendaftaran per provinsi tersedia. Kesalahan sasaran hanya dilaporkan dari audit atau kajian terbit; jika tidak ada, statusnya "belum bisa diuji".
 
 ---
 
@@ -40,7 +38,7 @@ Kelayakan mengikuti **kriteria resmi tiap program** pada periode yang diamati, b
 | Indikator | Definisi | Pengukuran |
 |---|---|---|
 | *Inclusion error* | Penerima tidak memenuhi kriteria program | Penerima tidak layak ÷ penerima yang diverifikasi |
-| *Exclusion error* | Keluarga memenuhi kriteria tetapi tidak menerima | Keluarga layak tanpa bantuan ÷ keluarga layak yang disurvei |
+| *Exclusion error* | Keluarga memenuhi kriteria tetapi tidak menerima | Keluarga layak tanpa bantuan ÷ keluarga layak menurut audit atau kajian terbit |
 | Akses | Keluarga dapat mendaftar dan mengoreksi data | Tingkat pendaftaran, lama proses, kebutuhan bantuan agen |
 | Anomali anggaran | Perubahan alokasi atau realisasi yang belum terjelaskan | Perbandingan antarperiode, dengan memperhitungkan perubahan aturan dan kuota |
 
@@ -59,7 +57,6 @@ Selisih data agregat diperlakukan sebagai **petunjuk awal**, bukan bukti salah s
 | Pendaftaran | Keluarga terdaftar, jumlah dan keaktifan agen | Kemensos, Dinas Sosial |
 | Sanggahan | Jumlah, lama proses, hasil | Kemensos, Dinas Sosial |
 | Akses digital | Kepemilikan ponsel, akses internet | BPS |
-| Pengalaman warga | Hambatan, koreksi data | Survei dan wawancara |
 
 Ketersediaan tiap data perlu dicek. Data yang tidak bisa diperoleh dicatat sebagai keterbatasan.
 
@@ -68,35 +65,47 @@ Ketersediaan tiap data perlu dicek. Data yang tidak bisa diperoleh dicatat sebag
 ## 5. Cakupan dan Etika
 
 ### Wilayah
-- **Studi awal:** Kabupaten Banyuwangi, sebagai daerah uji coba.
-- **Pembanding:** 1–2 daerah dengan karakter berbeda (perkotaan, terpencil), dipilih setelah ketersediaan data dicek.
-- Temuan daerah uji coba tidak digeneralisasi ke seluruh Indonesia.
+- **Cakupan:** seluruh Indonesia (38 provinsi).
+- Pendalaman kabupaten/kota dipilih berdasarkan temuan antarprovinsi dan ketersediaan data.
+- Temuan satu daerah tidak digeneralisasi ke daerah lain.
 
 ### Waktu
-Satu periode sebelum dan satu periode sesudah penerapan di tiap daerah. Jika data "sesudah" belum cukup, penelitian hanya menyajikan kondisi awal.
+2020–2026 sesuai ketersediaan tiap data. Perbandingan sebelum dan sesudah hanya dibuat jika periode penerapan dapat dibuktikan.
 
 ### Etika
-- Data publik dipakai dalam bentuk agregat.
-- Survei, wawancara, dan verifikasi lapangan memerlukan persetujuan responden dan izin yang relevan.
-- NIK, nama, alamat, dan foto wajah tidak disimpan di repositori.
-- Data responden dianonimkan, aksesnya dibatasi, dan dihapus setelah tidak diperlukan.
+- Hanya memakai dokumen dan data yang diperoleh secara sah, dalam bentuk agregat.
+- NIK, nama, alamat, dan foto wajah tidak dikumpulkan.
+- Tidak mengakses sistem tanpa izin dan tidak memakai data bocoran.
 
 ---
 
 ## 6. Metode
 
 1. **Telaah dokumen:** memetakan alur dan titik rawan kesalahan.
-2. **Pembersihan data:** menyamakan kode wilayah dan periode dengan `pandas`.
-3. **Analisis kesenjangan:** membandingkan cakupan dengan populasi sasaran.
+2. **Pembersihan data:** menyamakan wilayah dan periode dengan `pandas`.
+3. **Analisis deskriptif dan korelasi:** perbandingan antarprovinsi dan tren.
 4. **Deteksi pencilan:** IQR atau Z-score hanya untuk memilih wilayah yang perlu diperiksa.
-5. **Verifikasi:** temuan audit dan sampel lapangan, dengan cara pengambilan sampel yang dijelaskan.
-6. **Wawancara:** penerima, warga ditolak atau belum terdaftar, agen, pendamping, Dinas Sosial.
+5. **Penelusuran sumber terbuka:** uji konsistensi angka, pelacakan asal klaim, dan perubahan halaman publik.
 
-Perubahan sebelum dan sesudah tidak otomatis disebabkan oleh sistem. Catat faktor lain seperti perubahan kriteria, kuota, atau kondisi ekonomi.
+6. **Observasi digital mendalam:** mengikuti protokol di bawah.
+
+### Protokol observasi digital
+
+| Objek | Yang diamati | Jadwal |
+|---|---|---|
+| Regulasi dan petunjuk teknis | Versi dan perubahan ketentuan | Mingguan |
+| Laman resmi Perlinsos dan Cek Bansos | Alur, syarat, dan informasi yang tampil untuk umum | Mingguan |
+| Angka yang diumumkan | Satuan, tanggal, sumber pertama, konsistensi | Setiap ada rilis |
+| Arsip web | Perubahan halaman lama dan baru | Bulanan |
+| Anggaran, LPSE, dan LHP BPK | Pagu, pengadaan, temuan audit | Bulanan |
+
+Tiap observasi dicatat dalam inventaris bukti (bagian 9) dengan tanggal, URL, salinan, dan status verifikasi. Bukti yang membantah dugaan dicatat dengan cara yang sama. Observasi dilakukan sebagai pengguna biasa: tanpa membobol atau memindai sistem, tanpa memakai akun atau NIK orang lain, tanpa data bocoran, dan tanpa menghubungi responden.
+
+Perbedaan antarwaktu tidak otomatis disebabkan oleh sistem. Catat faktor lain seperti perubahan kriteria, kuota, atau kondisi ekonomi.
 
 ## 7. Keterbatasan
 
-Akses ke data individu kemungkinan terbatas. Tanpa verifikasi lapangan, H1 dan H2 tidak dapat disimpulkan.
+Tanpa penelitian lapangan dan data individu, penelitian ini tidak dapat membuktikan salah sasaran pada keluarga tertentu maupun pengalaman warga secara langsung. Observasi digital hanya melihat yang terbuka untuk umum, sehingga proses internal sistem tidak dapat diamati. Jika bukti tidak cukup, temuan ditulis "tidak dapat dipastikan dari data publik".
 
 ## 8. Klasifikasi Sumber dan Bukti Penelitian
 
@@ -106,11 +115,10 @@ Penelitian menggunakan beberapa kategori bukti yang dibedakan berdasarkan asal d
 |---|---|---|
 | Data administratif resmi | Statistik BPS, data penyaluran, anggaran | Unduhan portal resmi atau permintaan informasi |
 | Dokumen kebijakan | Regulasi, pedoman teknis, SOP | Telaah dokumen |
-| Data primer | Wawancara, survei, observasi | Penelitian lapangan dengan izin dan persetujuan |
-| Bukti investigatif | Dokumen publik, arsip, catatan ketidaksesuaian, dokumentasi lapangan | Pemeriksaan dan verifikasi independen |
+| Bukti investigatif | Dokumen publik, arsip, catatan ketidaksesuaian | Pemeriksaan dan verifikasi independen |
 | Bukti digital forensik | File elektronik, metadata, dan artefak digital yang relevan | Pemeriksaan dengan prosedur yang sah dan terdokumentasi |
 
-Bukti investigatif digunakan untuk menguji konsistensi antara ketentuan resmi, data administratif, dan pelaksanaan di lapangan.
+Bukti investigatif digunakan untuk menguji konsistensi antara ketentuan resmi, data administratif, dan laporan pelaksanaan.
 
 Temuan investigatif tidak otomatis dianggap sebagai fakta terverifikasi. Setiap temuan harus melalui proses pemeriksaan sumber dan triangulasi.
 
@@ -126,7 +134,7 @@ Setiap bukti yang dikumpulkan dicatat dalam inventaris bukti dengan atribut:
 - Wilayah dan periode yang berkaitan.
 - Referensi dokumen atau URL sumber.
 - Hash SHA-256 untuk file digital yang perlu dijaga integritasnya.
-- Status izin, persetujuan, dan anonimisasi.
+- Status izin dan anonimisasi.
 - Status verifikasi dan keterbatasan bukti.
 
 Dokumen asli disimpan terpisah dengan akses terbatas. Analisis dilakukan menggunakan salinan kerja yang sesuai dengan kebutuhan perlindungan data.
@@ -150,7 +158,7 @@ Proses triangulasi dilakukan dengan membandingkan:
 
 1. Data statistik dan administratif.
 2. Regulasi dan dokumen resmi.
-3. Hasil wawancara dan observasi.
+3. Audit dan kajian independen.
 4. Bukti investigatif yang diperoleh secara sah.
 
 Perbedaan antar-sumber menjadi dasar pemeriksaan lebih lanjut, bukan langsung dianggap sebagai bukti penyimpangan.
@@ -159,15 +167,10 @@ Setiap kesimpulan harus menyebutkan sumber pendukung, metode pemeriksaan, tingka
 
 ## 11. Konsistensi Wilayah dan Periode Penelitian
 
-Data BPS yang tersedia pada tahap awal menggunakan tingkat provinsi dengan cakupan 2020–2026.
+Analisis utama memakai tingkat provinsi: kemiskinan 2020–2026 dan akses internet 2020–2025.
 
-Sementara itu, studi kasus awal direncanakan di Kabupaten Banyuwangi.
-
-Oleh karena itu:
-
-- Data provinsi digunakan sebagai gambaran konteks regional.
-- Analisis khusus Banyuwangi memerlukan data dengan tingkat wilayah kabupaten.
+- Analisis Banyuwangi memerlukan data tingkat kabupaten.
 - Data sebelum dan sesudah implementasi harus mengikuti periode penerapan yang dapat dibuktikan.
-- Perbedaan definisi, unit pengukuran, dan metode pengumpulan antarperiode harus didokumentasikan.
+- Perbedaan definisi, unit, dan metode antarperiode harus didokumentasikan.
 
-Analisis pada tingkat provinsi tidak digunakan untuk menarik kesimpulan langsung mengenai kondisi setiap rumah tangga atau kabupaten.
+Analisis tingkat provinsi tidak digunakan untuk menyimpulkan kondisi rumah tangga atau kabupaten tertentu.
