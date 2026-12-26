@@ -1,0 +1,355 @@
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import shutil
+import unicodedata
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+logger = logging.getLogger(__name__)
+
+# In Docker, the repository is mounted at /opt/airflow. When run locally,
+# this resolves to the repository root as well.
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = Path(os.getenv("PERLINSOS_DATA_DIR", PROJECT_DIR / "data"))
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
+STAGING_DIR = PROCESSED_DIR / "_staging"
+
+SOURCE_DIRS = {
+    "kemiskinan": RAW_DIR / "Penduduk miskin",
+    "internet": RAW_DIR / "Rumah tangga yang mengakses internet",
+}
+
+# Zero-based column positions from the current source spreadsheets.
+# Confirm these positions against each downloaded BPS workbook before relying
+# on the output for research conclusions.
+VALUE_COLUMNS = {
+    "kemiskinan": 7,  # Jumlah/persentase column selected by the user (Maret/Semester 1)
+    "internet": 3,     # Perkotaan + Perdesaan column selected by the user
+}
+
+SUPPORTED_EXTENSIONS = {".csv", ".xls", ".xlsx"}
+KEY_COLUMNS = ["provinsi", "tahun"]
+OUTPUT_COLUMNS = ["provinsi", "tahun", "miskin_persen", "internet_persen"]
+
+PROVINCES_RAW = """ACEH|SUMATERA UTARA|SUMATERA BARAT|RIAU|JAMBI|SUMATERA SELATAN|BENGKULU|LAMPUNG
+KEP. BANGKA BELITUNG|KEP. RIAU|DKI JAKARTA|JAWA BARAT|JAWA TENGAH|DI YOGYAKARTA|JAWA TIMUR|BANTEN
+BALI|NUSA TENGGARA BARAT|NUSA TENGGARA TIMUR|KALIMANTAN BARAT|KALIMANTAN TENGAH|KALIMANTAN SELATAN
+KALIMANTAN TIMUR|KALIMANTAN UTARA|SULAWESI UTARA|SULAWESI TENGAH|SULAWESI SELATAN|SULAWESI TENGGARA
+GORONTALO|SULAWESI BARAT|MALUKU|MALUKU UTARA|PAPUA BARAT|PAPUA BARAT DAYA|PAPUA|PAPUA SELATAN
+PAPUA TENGAH|PAPUA PEGUNUNGAN"""
+
+
+def normalize_province(value: Any) -> str:
+    """Normalize province labels to a stable uppercase key."""
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = " ".join(text.upper().strip().split())
+    text = re.sub(r"^PROVINSI\s+", "", text)
+    text = re.sub(r"^DAERAH ISTIMEWA\s+", "DI ", text)
+    text = re.sub(r"^D\.?\s*I\.?\s+", "DI ", text)
+    text = re.sub(r"^KEPULAUAN\s+", "KEP ", text)
+    text = re.sub(r"[^A-Z0-9 ]+", " ", text)
+    text = " ".join(text.split())
+
+    aliases = {
+        "KEP BANGKA BELITUNG": "KEP BANGKA BELITUNG",
+        "KEP RIAU": "KEP RIAU",
+        "YOGYAKARTA": "DI YOGYAKARTA",
+        "DI YOGYAKARTA": "DI YOGYAKARTA",
+    }
+    return aliases.get(text, text)
+
+
+PROVINCES = {
+    normalize_province(item)
+    for item in PROVINCES_RAW.replace("\n", "|").split("|")
+}
+
+
+def parse_number(value: Any) -> float:
+    """Parse numeric values; BPS decimal commas are converted to dots."""
+    if pd.isna(value):
+        return float("nan")
+    if isinstance(value, str):
+        text = value.strip().replace("%", "").replace(",", ".")
+        if text in {"", "-", "–", "—", "...", "..", "NA", "N/A"}:
+            return float("nan")
+        value = text
+    parsed = pd.to_numeric(value, errors="coerce")
+    return float(parsed) if pd.notna(parsed) else float("nan")
+
+
+def discover_source_files(kind: str) -> list[Path]:
+    if kind not in SOURCE_DIRS:
+        raise ValueError(f"Jenis dataset tidak dikenal: {kind}")
+
+    folder = SOURCE_DIRS[kind]
+    if not folder.exists():
+        raise FileNotFoundError(f"Folder sumber tidak ditemukan: {folder}")
+
+    files = sorted(
+        path for path in folder.rglob("*")
+        if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS
+    )
+    if not files:
+        raise FileNotFoundError(
+            f"Tidak ada file CSV/XLS/XLSX di folder sumber: {folder}"
+        )
+    return files
+
+
+def extract_year(file_path: Path) -> int:
+    match = re.search(r"(20\d{2})", file_path.stem)
+    if not match:
+        raise ValueError(
+            f"Tahun tidak ditemukan dalam nama file '{file_path.name}'. "
+            "Gunakan nama file yang memuat tahun, misalnya dataset_2023.xlsx."
+        )
+    return int(match.group(1))
+
+
+def read_raw_table(file_path: Path) -> pd.DataFrame:
+    suffix = file_path.suffix.lower()
+    if suffix == ".csv":
+        return pd.read_csv(
+            file_path,
+            header=None,
+            dtype=str,
+            sep=None,
+            engine="python",
+            encoding="utf-8-sig",
+        )
+    # Current project convention: data is on the first worksheet.
+    return pd.read_excel(file_path, sheet_name=0, header=None, dtype=str)
+
+
+def extract_dataset(kind: str) -> dict[str, Any]:
+    """Read one raw source group and write a small Parquet staging file."""
+    files = discover_source_files(kind)
+    frames: list[pd.DataFrame] = []
+    value_column = VALUE_COLUMNS[kind]
+
+    for file_path in files:
+        year = extract_year(file_path)
+        raw = read_raw_table(file_path)
+
+        if raw.shape[1] <= max(0, value_column):
+            raise ValueError(
+                f"{file_path.name}: hanya memiliki {raw.shape[1]} kolom, "
+                f"sedangkan kolom indeks {value_column} dibutuhkan. "
+                "Periksa VALUE_COLUMNS."
+            )
+
+        current = pd.DataFrame({
+            "provinsi": raw.iloc[:, 0].map(normalize_province),
+            "nilai": raw.iloc[:, value_column].map(parse_number),
+        })
+        current = current[current["provinsi"].isin(PROVINCES)].copy()
+
+        if current.empty:
+            raise ValueError(
+                f"{file_path.name}: tidak ada nama provinsi yang cocok. "
+                "Periksa kolom pertama dan normalisasi nama provinsi."
+            )
+
+        current["tahun"] = year
+        current["sumber_file"] = file_path.name
+        current = current.rename(columns={"nilai": kind})
+        frames.append(current)
+
+        logger.info(
+            "%s: %s baris provinsi, %s nilai kosong",
+            file_path.name,
+            len(current),
+            int(current[kind].isna().sum()),
+        )
+
+    combined = pd.concat(frames, ignore_index=True)
+    STAGING_DIR.mkdir(parents=True, exist_ok=True)
+    staging_path = STAGING_DIR / f"{kind}.parquet"
+    combined.to_parquet(staging_path, index=False)
+
+    return {
+        "kind": kind,
+        "path": str(staging_path),
+        "files": [path.name for path in files],
+        "file_count": len(files),
+        "rows": int(len(combined)),
+    }
+
+
+def validate_dataset(extraction: dict[str, Any]) -> dict[str, Any]:
+    """Validate keys, duplicates, and percentage bounds for one source group."""
+    kind = extraction["kind"]
+    df = pd.read_parquet(extraction["path"])
+
+    required = {"provinsi", "tahun", kind}
+    missing_columns = required - set(df.columns)
+    if missing_columns:
+        raise ValueError(f"{kind}: kolom wajib hilang: {sorted(missing_columns)}")
+    if df.empty:
+        raise ValueError(f"{kind}: dataset hasil ekstraksi kosong")
+    if df[KEY_COLUMNS].isna().any().any():
+        raise ValueError(f"{kind}: terdapat provinsi/tahun kosong")
+
+    duplicates = df[df.duplicated(KEY_COLUMNS, keep=False)]
+    if not duplicates.empty:
+        sample = duplicates[KEY_COLUMNS].head(10).to_dict("records")
+        raise ValueError(
+            f"{kind}: ditemukan duplikasi kombinasi provinsi-tahun. Contoh: {sample}. "
+            "Periksa apakah ada lebih dari satu file untuk tahun yang sama."
+        )
+
+    numeric = pd.to_numeric(df[kind], errors="coerce")
+    invalid = numeric.notna() & ~numeric.between(0, 100)
+    if invalid.any():
+        sample = df.loc[invalid, KEY_COLUMNS + [kind]].head(10).to_dict("records")
+        raise ValueError(f"{kind}: nilai di luar rentang 0-100. Contoh: {sample}")
+
+    null_values = int(numeric.isna().sum())
+    if null_values == len(df):
+        raise ValueError(f"{kind}: semua nilai indikator kosong; periksa indeks kolom")
+
+    return {
+        **extraction,
+        "validated": True,
+        "null_values": null_values,
+        "unique_provinces": int(df["provinsi"].nunique()),
+        "years": sorted(int(year) for year in df["tahun"].unique()),
+    }
+
+
+def integrate_datasets(
+    poverty: dict[str, Any], internet: dict[str, Any]
+) -> dict[str, Any]:
+    """Outer-join the two validated datasets on province and year."""
+    if not poverty.get("validated") or not internet.get("validated"):
+        raise ValueError("Kedua dataset harus lolos validasi sebelum integrasi")
+
+    poverty_df = pd.read_parquet(poverty["path"])[KEY_COLUMNS + ["kemiskinan"]]
+    internet_df = pd.read_parquet(internet["path"])[KEY_COLUMNS + ["internet"]]
+
+    merged = poverty_df.merge(
+        internet_df,
+        how="outer",
+        on=KEY_COLUMNS,
+        validate="one_to_one",
+        indicator=True,
+    )
+    merge_counts = {
+        "both": int((merged["_merge"] == "both").sum()),
+        "poverty_only": int((merged["_merge"] == "left_only").sum()),
+        "internet_only": int((merged["_merge"] == "right_only").sum()),
+    }
+    merged = merged.drop(columns="_merge").rename(columns={
+        "kemiskinan": "miskin_persen",
+        "internet": "internet_persen",
+    })
+    merged = merged[OUTPUT_COLUMNS].sort_values(KEY_COLUMNS).reset_index(drop=True)
+
+    STAGING_DIR.mkdir(parents=True, exist_ok=True)
+    output_path = STAGING_DIR / "integrated.parquet"
+    merged.to_parquet(output_path, index=False)
+
+    years = sorted(int(year) for year in merged["tahun"].dropna().unique())
+    return {
+        "path": str(output_path),
+        "rows": int(len(merged)),
+        "year_min": years[0] if years else None,
+        "year_max": years[-1] if years else None,
+        "merge_counts": merge_counts,
+        "poverty_files": poverty["files"],
+        "internet_files": internet["files"],
+    }
+
+
+def create_quality_report(integrated: dict[str, Any]) -> dict[str, Any]:
+    df = pd.read_parquet(integrated["path"])
+    if df.empty:
+        raise ValueError("Hasil integrasi kosong")
+    if df.duplicated(KEY_COLUMNS).any():
+        raise ValueError("Hasil integrasi memiliki duplikasi provinsi-tahun")
+
+    report = {
+        "dataset": "Perlinsos Digital - BPS provincial indicators",
+        "row_count": int(len(df)),
+        "province_count": int(df["provinsi"].nunique()),
+        "year_min": integrated["year_min"],
+        "year_max": integrated["year_max"],
+        "missing_miskin_persen": int(df["miskin_persen"].isna().sum()),
+        "missing_internet_persen": int(df["internet_persen"].isna().sum()),
+        "matched_province_year": integrated["merge_counts"]["both"],
+        "poverty_only": integrated["merge_counts"]["poverty_only"],
+        "internet_only": integrated["merge_counts"]["internet_only"],
+        "source_files": {
+            "kemiskinan": integrated["poverty_files"],
+            "internet": integrated["internet_files"],
+        },
+        "interpretation_note": (
+            "Perbandingan agregat antarindikator merupakan petunjuk analitis, "
+            "bukan bukti inclusion error atau exclusion error pada individu."
+        ),
+    }
+
+    report_dir = PROCESSED_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / "bps_quality_report.json"
+    temp_path = report_path.with_suffix(".json.tmp")
+    temp_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(temp_path, report_path)
+
+    return {"path": str(report_path), "report": report}
+
+
+def _output_stem(integrated: dict[str, Any]) -> str:
+    start, end = integrated["year_min"], integrated["year_max"]
+    if start is None or end is None:
+        raise ValueError("Rentang tahun tidak tersedia")
+    return f"provinsi_{start}_{end}"
+
+
+def save_csv(integrated: dict[str, Any], quality: dict[str, Any]) -> str:
+    # quality is passed in to make the quality-check task an upstream dependency.
+    if not quality.get("path"):
+        raise ValueError("Quality report belum dibuat")
+    df = pd.read_parquet(integrated["path"])[OUTPUT_COLUMNS]
+    output_dir = PROCESSED_DIR / "bps"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"{_output_stem(integrated)}.csv"
+    temp_path = output_path.with_suffix(".csv.tmp")
+    df.to_csv(temp_path, index=False, encoding="utf-8")
+    os.replace(temp_path, output_path)
+    return str(output_path)
+
+
+def save_parquet(integrated: dict[str, Any], quality: dict[str, Any]) -> str:
+    if not quality.get("path"):
+        raise ValueError("Quality report belum dibuat")
+    df = pd.read_parquet(integrated["path"])[OUTPUT_COLUMNS]
+    output_dir = PROCESSED_DIR / "bps"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"{_output_stem(integrated)}.parquet"
+    temp_path = output_path.with_suffix(".parquet.tmp")
+    df.to_parquet(temp_path, index=False)
+    os.replace(temp_path, output_path)
+    return str(output_path)
+
+
+def run_pipeline_locally() -> dict[str, str]:
+    """Run the same ETL stages without Airflow, useful for local debugging."""
+    poverty = validate_dataset(extract_dataset("kemiskinan"))
+    internet = validate_dataset(extract_dataset("internet"))
+    integrated = integrate_datasets(poverty, internet)
+    quality = create_quality_report(integrated)
+    return {
+        "csv": save_csv(integrated, quality),
+        "parquet": save_parquet(integrated, quality),
+        "quality_report": quality["path"],
+    }
