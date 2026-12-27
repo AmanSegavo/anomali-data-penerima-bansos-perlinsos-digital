@@ -576,10 +576,10 @@ def create_quality_report(
             for key, value in
             audit_df["status_missing"].value_counts().items()
         }
-        
+
         for indicator, rows in audit_df.groupby("indikator"):
             counts = rows["status_missing"].value_counts().sort_index()
-            
+
             missing_by_indicator[str(indicator)] = {
                 str(status): int(count)
                 for status, count in counts.items()
