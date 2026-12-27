@@ -5,10 +5,7 @@ import pendulum
 
 sys.path.insert(0, "/opt/airflow/src")
 
-try:
-    from airflow.sdk import dag, task
-except ImportError:
-    from airflow.decorators import dag, task
+from airflow.sdk import dag, task
 
 from perlinsos.pipeline import (
     create_missing_value_audit,
