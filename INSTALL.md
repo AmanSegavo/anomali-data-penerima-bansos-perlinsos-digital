@@ -1,59 +1,72 @@
-# Upgrade ETL Airflow Perlinsos
+# Instalasi
 
-Paket ini berisi:
-- `src/perlinsos/pipeline.py`: fungsi ekstraksi, validasi, integrasi, quality report, dan penyimpanan.
-- `dags/perlinsos_bps_pipeline.py`: DAG TaskFlow dengan dua cabang sumber yang berjalan paralel.
-- `scripts/normalisasi.py`: entry point agar pipeline yang sama juga bisa dijalankan manual.
+Butuh Git, Docker Engine, plugin Docker Compose, dan `openssl`.
+Semua perintah dijalankan dari root repository.
 
-## Cara memasang
+## 1. Konfigurasi (sekali, pada clone baru)
 
-Dari root repository lokal:
+Jika `.env` sudah ada, lewati langkah ini. Mengganti password akan membuat
+database lama tidak bisa diakses.
 
 ```bash
-unzip -o /path/ke/perlinsos_airflow_upgrade.zip -d .
-bash apply_airflow_upgrade.sh
+if [ -e .env ]; then echo ".env sudah ada, lewati"; else
+  cp .env.example .env
+  sed -i "s/^AIRFLOW_UID=.*/AIRFLOW_UID=$(id -u)/" .env
+  sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+  sed -i "s|^AIRFLOW_FERNET_KEY=.*|AIRFLOW_FERNET_KEY=$(openssl rand -base64 32 | tr '+/' '-_')|" .env
+  sed -i "s/^AIRFLOW_JWT_SECRET=.*/AIRFLOW_JWT_SECRET=$(openssl rand -hex 32)/" .env
+  sed -i "s/^AIRFLOW_API_SECRET_KEY=.*/AIRFLOW_API_SECRET_KEY=$(openssl rand -hex 32)/" .env
+fi
+mkdir -p logs config plugins data/processed
 ```
 
-Skrip patch menambahkan bind mount `src` ke `x-airflow-common` dan dependensi `pyarrow` ke `requirements.txt` tanpa menimpa dependensi lain. Pastikan `pandas`, `openpyxl`, dan `xlrd` juga tetap ada di requirements.
+Folder dibuat lebih dulu agar tidak dibuat Docker sebagai milik root.
 
-## Build dan restart
+## 2. Data mentah
+
+Data tidak ada di repository. Unduh dari BPS, lalu letakkan di:
+
+- `data/raw/Penduduk miskin/` (2020-2026)
+- `data/raw/Rumah tangga yang mengakses internet/` (2020-2025)
+
+Format CSV, XLS, atau XLSX. Nama file memuat tepat satu tahun, sama dengan
+tahun di judul tabel. Catat asalnya:
+
+```bash
+python -B scripts/buat_manifes.py
+```
+
+Lalu isi kolom `url` dan `tanggal_unduh` di `docs/manifes_sumber.csv`.
+
+## 3. Jalankan Airflow
 
 ```bash
 docker compose config --quiet
 docker compose build
 docker compose up -d
+docker compose exec -T airflow-scheduler airflow dags list-import-errors
+docker compose exec -T airflow-scheduler airflow dags unpause perlinsos_bps_pipeline
+docker compose exec -T airflow-scheduler airflow dags trigger perlinsos_bps_pipeline --run-id uji_01
+docker compose exec -T airflow-scheduler airflow tasks states-for-dag-run perlinsos_bps_pipeline uji_01
 ```
 
-Pastikan DAG diproses:
+UI: http://localhost:8080. User `admin`; password dibuat otomatis:
 
 ```bash
-docker compose exec airflow-scheduler airflow dags list
+docker compose logs airflow-apiserver | grep -i password
 ```
 
-Periksa import DAG:
-
-```bash
-docker compose logs --tail=100 airflow-dag-processor
-```
-
-## Jalankan
-
-Aktifkan `perlinsos_bps_pipeline` di Airflow UI, lalu Trigger DAG.
-
-Hasil akhir:
+## 4. Hasil
 
 ```text
 data/processed/
-├── _staging/                # file kerja internal pipeline
-├── bps/
-│   ├── provinsi_<awal>_<akhir>.csv
-│   └── provinsi_<awal>_<akhir>.parquet
-└── reports/
-    └── bps_quality_report.json
+├── bps/provinsi_<awal>_<akhir>.csv dan .parquet
+└── reports/bps_quality_report.json, bps_missing_value_audit.csv
 ```
 
-File input dibaca dari:
-- `data/raw/Penduduk miskin/`
-- `data/raw/Rumah tangga yang mengakses internet/`
+## Tes (tanpa Docker)
 
-Asumsi kolom saat ini mengikuti script awal: indeks kolom 7 untuk kemiskinan dan indeks kolom 3 untuk akses internet, keduanya zero-based. Pastikan kembali terhadap setiap file sumber sebelum menggunakan hasilnya untuk analisis.
+```bash
+pip install -r requirements-dev.txt
+python -B -m pytest -p no:cacheprovider tests
+```

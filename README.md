@@ -8,7 +8,7 @@ Perlinsos Digital bertujuan membuat bantuan sosial lebih tepat sasaran. Proyek i
 ## Research Purposes
 
 1. Memetakan alur pendaftaran, verifikasi, pemutakhiran, dan sanggahan.
-2. Menguji perubahan salah sasaran (*inclusion* dan *exclusion error*) berdasarkan kriteria resmi program.
+2. Merangkum temuan audit dan kajian terbit tentang salah sasaran (*inclusion* dan *exclusion error*) berdasarkan kriteria resmi program.
 3. Mengidentifikasi hambatan akses dan perlindungan data warga.
 
 ## Repository Structure
@@ -27,6 +27,7 @@ anomali-data-penerima-bansos-perlinsos-digital/
 │   └── 01-research-plan.md        # Rencana dan metodologi penelitian
 │
 ├── scripts/
+│   ├── buat_manifes.py            # Pencatat asal dan SHA-256 data mentah
 │   └── normalisasi.py             # Entry point pengolahan data
 │
 ├── src/
@@ -34,7 +35,10 @@ anomali-data-penerima-bansos-perlinsos-digital/
 │       ├── __init__.py
 │       └── pipeline.py            # Logika ETL dan data processing
 │
+├── tests/                         # Tes otomatis (data tiruan)
+│
 ├── .dockerignore                  # Docker build exclusions
+├── .env.example                   # Contoh konfigurasi
 ├── .gitignore                     # Git exclusions
 ├── Dockerfile                     # Custom Airflow image
 ├── docker-compose.yaml            # Konfigurasi layanan Docker
