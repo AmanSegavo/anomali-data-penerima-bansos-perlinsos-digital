@@ -24,8 +24,10 @@ Bagaimana dokumen dan data publik menjelaskan ketepatan sasaran dan akses bantua
 
 | Kode | Hipotesis | Ukuran | Tidak didukung jika |
 |---|---|---|---|
-| H1 | Provinsi dengan kemiskinan lebih tinggi cenderung memiliki akses internet lebih rendah | Korelasi Spearman per tahun | Korelasi tidak negatif |
+| H1 | Provinsi dengan kemiskinan lebih tinggi cenderung memiliki akses internet lebih rendah | Korelasi Spearman per tahun, 2020–2025 | Syarat dukungan di bawah tidak terpenuhi |
 | H2 | Provinsi dengan akses internet lebih rendah memiliki tingkat pendaftaran lebih rendah | Keluarga terdaftar ÷ total keluarga | Tidak ada hubungan positif antara akses dan pendaftaran |
+
+**Syarat dukungan H1 (ditetapkan sebelum analisis):** ρ ≤ −0,40 dan seluruh interval kepercayaan 95% (bootstrap antarprovinsi) di bawah 0, pada minimal 5 dari 6 tahun. Sebagai pembanding, pada n = 34 batas signifikansi dua arah 5% kira-kira |ρ| = 0,34. Tahun 2020–2023 hanya memuat 34 provinsi, dan antartahun bukan pengujian yang saling bebas.
 
 H2 belum dapat diuji sampai data pendaftaran per provinsi tersedia. Kesalahan sasaran hanya dilaporkan dari audit atau kajian terbit; jika tidak ada, statusnya "belum bisa diuji".
 
