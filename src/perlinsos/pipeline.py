@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -33,6 +32,19 @@ VALUE_COLUMNS = {
     "kemiskinan": 7,  # Jumlah/persentase column selected by the user (Maret/Semester 1)
     "internet": 3,     # Perkotaan + Perdesaan column selected by the user
 }
+
+# Judul kolom yang wajib ada di atas VALUE_COLUMNS. Tiap grup berisi alternatif;
+# semua grup harus terpenuhi.
+EXPECTED_HEADERS = {
+    "kemiskinan": [("jumlah",), ("maret", "semester 1")],
+    "internet": [("perkotaan",), ("perdesaan",)],
+}
+# Tahun yang wajib punya file sumber. Tambahkan 2026 ke internet bila sudah ada.
+EXPECTED_YEARS = {
+    "kemiskinan": range(2020, 2027),
+    "internet": range(2020, 2026),
+}
+MISSING_TOKENS = {"", "-", "–", "—", "...", "..", "NA", "N/A"}
 
 SUPPORTED_EXTENSIONS = {".csv", ".xls", ".xlsx"}
 KEY_COLUMNS = ["provinsi", "tahun"]
@@ -79,7 +91,7 @@ def parse_number(value: Any) -> float:
         return float("nan")
     if isinstance(value, str):
         text = value.strip().replace("%", "").replace(",", ".")
-        if text in {"", "-", "–", "—", "...", "..", "NA", "N/A"}:
+        if text.upper() in MISSING_TOKENS:
             return float("nan")
         value = text
     parsed = pd.to_numeric(value, errors="coerce")
@@ -106,13 +118,14 @@ def discover_source_files(kind: str) -> list[Path]:
 
 
 def extract_year(file_path: Path) -> int:
-    match = re.search(r"(20\d{2})", file_path.stem)
-    if not match:
+    # Hanya angka 4 digit yang berdiri sendiri; "20261226" diabaikan.
+    years = set(re.findall(r"(?<!\d)(20\d{2})(?!\d)", file_path.stem))
+    if len(years) != 1:
         raise ValueError(
-            f"Tahun tidak ditemukan dalam nama file '{file_path.name}'. "
-            "Gunakan nama file yang memuat tahun, misalnya dataset_2023.xlsx."
+            f"Nama file '{file_path.name}' harus memuat tepat satu tahun, "
+            f"ditemukan: {sorted(years)}. Contoh: dataset_2023.xlsx."
         )
-    return int(match.group(1))
+    return int(years.pop())
 
 
 def read_raw_table(file_path: Path) -> pd.DataFrame:
@@ -130,11 +143,70 @@ def read_raw_table(file_path: Path) -> pd.DataFrame:
     return pd.read_excel(file_path, sheet_name=0, header=None, dtype=str)
 
 
+def check_source_table(
+    kind: str, raw: pd.DataFrame, file_name: str, year: int
+) -> None:
+    """Gagalkan file yang provinsi, judul kolom, tahun, atau nilainya meragukan."""
+    value_column = VALUE_COLUMNS[kind]
+    names = raw.iloc[:, 0].map(normalize_province)
+    is_province = names.isin(PROVINCES)
+
+    absent = sorted(PROVINCES - set(names[is_province]))
+    if absent:
+        raise ValueError(
+            f"{file_name}: {len(absent)} provinsi tidak ditemukan: {absent}. "
+            "Periksa penulisan nama (misalnya catatan kaki)."
+        )
+
+    # Baris di atas provinsi pertama adalah judul. ffill mengisi sel gabungan.
+    first_row = int(is_province.to_numpy().argmax())
+    header = raw.iloc[:first_row]
+
+    column_title = " ".join(
+        header.ffill(axis=1).iloc[:, value_column].dropna().astype(str)
+    )
+    lowered = column_title.lower()
+    if not all(any(word in lowered for word in group)
+               for group in EXPECTED_HEADERS[kind]):
+        raise ValueError(
+            f"{file_name}: judul kolom indeks {value_column} tidak sesuai. "
+            f"Terbaca: '{column_title}'. Kolom mungkin bergeser."
+        )
+
+    header_text = " ".join(str(v) for v in header.stack())
+    header_years = {
+        int(y) for y in
+        re.findall(r"(?<![\d.,])(20\d{2})(?!\d|[.,][1-9])", header_text)
+    }
+    if header_years != {year}:
+        raise ValueError(
+            f"{file_name}: tahun di nama file {year}, tahun di judul tabel "
+            f"{sorted(header_years)}."
+        )
+
+    values = raw.loc[is_province].iloc[:, value_column]
+    unreadable = [
+        f"{name}={value!r}"
+        for name, value in zip(names[is_province], values)
+        if pd.notna(value)
+        and pd.isna(parse_number(value))
+        and str(value).strip().upper() not in MISSING_TOKENS
+    ]
+    if unreadable:
+        raise ValueError(f"{file_name}: nilai tidak terbaca: {unreadable[:5]}")
+
+
 def extract_dataset(kind: str) -> dict[str, Any]:
     """Read one raw source group and write a small Parquet staging file."""
     files = discover_source_files(kind)
     frames: list[pd.DataFrame] = []
     value_column = VALUE_COLUMNS[kind]
+
+    absent_years = sorted(
+        set(EXPECTED_YEARS[kind]) - {extract_year(path) for path in files}
+    )
+    if absent_years:
+        raise ValueError(f"{kind}: file sumber tahun {absent_years} tidak ada")
 
     for file_path in files:
         year = extract_year(file_path)
@@ -147,17 +219,13 @@ def extract_dataset(kind: str) -> dict[str, Any]:
                 "Periksa VALUE_COLUMNS."
             )
 
+        check_source_table(kind, raw, file_path.name, year)
+
         current = pd.DataFrame({
             "provinsi": raw.iloc[:, 0].map(normalize_province),
             "nilai": raw.iloc[:, value_column].map(parse_number),
         })
         current = current[current["provinsi"].isin(PROVINCES)].copy()
-
-        if current.empty:
-            raise ValueError(
-                f"{file_path.name}: tidak ada nama provinsi yang cocok. "
-                "Periksa kolom pertama dan normalisasi nama provinsi."
-            )
 
         current["tahun"] = year
         current["sumber_file"] = file_path.name
@@ -186,7 +254,7 @@ def extract_dataset(kind: str) -> dict[str, Any]:
 
 
 def validate_dataset(extraction: dict[str, Any]) -> dict[str, Any]:
-    """Validate keys, duplicates, and percentage bounds for one source group."""
+    """Validate keys, completeness, duplicates, and percentage bounds."""
     kind = extraction["kind"]
     df = pd.read_parquet(extraction["path"])
 
@@ -206,6 +274,15 @@ def validate_dataset(extraction: dict[str, Any]) -> dict[str, Any]:
             f"{kind}: ditemukan duplikasi kombinasi provinsi-tahun. Contoh: {sample}. "
             "Periksa apakah ada lebih dari satu file untuk tahun yang sama."
         )
+
+    # Setiap tahun yang punya file sumber wajib memuat seluruh provinsi.
+    for year, group in df.groupby("tahun"):
+        absent = sorted(PROVINCES - set(group["provinsi"]))
+        if absent:
+            raise ValueError(
+                f"{kind} {year}: {len(absent)} provinsi tidak ditemukan di file "
+                f"sumber: {absent}. Periksa penulisan nama provinsi."
+            )
 
     numeric = pd.to_numeric(df[kind], errors="coerce")
     invalid = numeric.notna() & ~numeric.between(0, 100)
@@ -499,16 +576,14 @@ def create_quality_report(
             for key, value in
             audit_df["status_missing"].value_counts().items()
         }
-
-        grouped = audit_df.groupby(
-            ["indikator", "status_missing"]
-        ).size()
-
-        for (indicator, status), count in grouped.items():
-
-            missing_by_indicator.setdefault(indicator, {})
-
-            missing_by_indicator[indicator][status] = int(count)
+        
+        for indicator, rows in audit_df.groupby("indikator"):
+            counts = rows["status_missing"].value_counts().sort_index()
+            
+            missing_by_indicator[str(indicator)] = {
+                str(status): int(count)
+                for status, count in counts.items()
+            }
 
     report = {
         "dataset": "Perlinsos Digital - BPS provincial indicators",
