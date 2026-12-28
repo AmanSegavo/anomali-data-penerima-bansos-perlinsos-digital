@@ -90,10 +90,10 @@ Setiap sumber dicatat asal, tanggal perolehan, dan status verifikasinya. Data pr
 ### Phase 3 — Data Engineering
 - [x] Menyiapkan lingkungan Apache Airflow menggunakan Docker.
 - [x] Membuat DAG awal dan memastikan DAG terdeteksi Airflow.
-- [ ] Menyelesaikan dan menguji pipeline ETL BPS.
-- [ ] Menerapkan validasi kualitas dan konsistensi data.
+- [x] Menyelesaikan dan menguji pipeline ETL BPS.
+- [x] Menerapkan validasi kualitas dan konsistensi data.
 - [ ] Mengintegrasikan dataset dari berbagai sumber.
-- [ ] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL.
+- [x] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL.
 
 ### Phase 4 — Analysis and Verification
 - [ ] Exploratory Data Analysis (EDA).
