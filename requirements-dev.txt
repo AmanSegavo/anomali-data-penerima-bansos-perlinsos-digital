@@ -4,3 +4,6 @@ openpyxl>=3.1,<4
 xlrd>=2,<3
 pyarrow>=17
 pytest>=8
+# Notebook EDA
+matplotlib>=3.8
+jupyterlab>=4
