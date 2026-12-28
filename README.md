@@ -96,7 +96,7 @@ Setiap sumber dicatat asal, tanggal perolehan, dan status verifikasinya. Data pr
 - [x] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL.
 
 ### Phase 4 — Analysis and Verification
-- [ ] Exploratory Data Analysis (EDA).
+- [x] Exploratory Data Analysis (EDA).
 - [ ] Analisis kesenjangan dan ketepatan sasaran.
 - [ ] Deteksi anomali statistik.
 - [ ] Triangulasi data resmi, kajian independen, dan sumber terbuka.

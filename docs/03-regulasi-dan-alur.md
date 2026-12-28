@@ -7,7 +7,7 @@ Tanggal akses semua sumber: 28 Desember 2026.
 | Aturan | Isi yang relevan | Status pemeriksaan |
 |---|---|---|
 | Inpres 4/2025 | DTSEN sebagai acuan penetapan bantuan | Dari pemberitaan; naskah belum dibaca |
-| Permensos 3/2025 | Pemutakhiran dan penggunaan DTSEN; berlaku 12 Juni 2025; mencabut Permensos 3/2021 | Halaman JDIH BPK: https://peraturan.bpk.go.id/Details/323075 |
+| Permensos 3/2025 | Pemutakhiran dan penggunaan DTSEN; berlaku 12 Juni 2025; mencabut Permensos 3/2021 | Naskah dibaca, lihat bagian 5; https://peraturan.bpk.go.id/Details/323075 |
 | Kepmensos 105/HUK/2026 | Uji coba transformasi penyelenggaraan perlindungan sosial | Dari sumber sekunder; naskah belum ditemukan |
 | UU 27/2022 | Pelindungan Data Pribadi | Naskah belum dibaca |
 
@@ -47,3 +47,42 @@ Sumber versi B: https://journalarta.com/news/2026/12/24/cara-daftar-perlinsos-di
 - **H2:** angka pendaftaran yang ditemukan baru nasional (33,5 juta keluarga per 16 Desember 2026, dari pemberitaan). Data per provinsi belum ditemukan.
 - **Akses:** jalur Agen berarti akses internet rumah tangga bukan satu-satunya jalan mendaftar. Ini perlu diperhitungkan sebagai faktor alternatif pada H2.
 - **Arsip:** FAQ dan halaman resmi perlu diarsipkan sebelum dan sesudah 31 Desember 2026.
+
+## 5. Permensos 3/2025 dibandingkan dengan FAQ Perlinsos
+
+Naskah: https://peraturan.bpk.go.id/Download/384887/permensos-no-3-tahun-2025.pdf (dibaca 28 Desember 2026). Status perubahan atau pencabutan sesudahnya belum diperiksa.
+
+### Alur usulan data menurut Permensos
+
+| Pengusul | Jalur | Verifikasi dan validasi |
+|---|---|---|
+| Pemerintah kabupaten/kota (dari desa/kelurahan) | RT/RW, kepala dusun, kepala desa, PSKS, atau masyarakat lewat perangkat desa; bisa lewat musyawarah desa (Pasal 5) | Bupati/wali kota, dikirim lewat SIKS-NG, lalu diperiksa Kemensos (Pasal 5, 7, 8) |
+| Instansi sosial daerah | Kepada bupati/wali kota (Pasal 6) | Bupati/wali kota, lalu Kemensos |
+| Kementerian Sosial | Unit kerja kepada pengelola data (Pasal 9) | Unit kerja, lalu pengelola data |
+| Masyarakat | Aplikasi yang dikelola Kemensos (Pasal 10 ayat 1) | PSKS, pemerintah kabupaten/kota, dan/atau musyawarah desa (Pasal 10 ayat 2) |
+
+Hasil verifikasi disampaikan Menteri kepada lembaga statistik untuk pemutakhiran dan pemeringkatan (Pasal 11). Usulan mencakup penambahan, penghapusan, dan perbaikan data (Pasal 1).
+
+### Perbandingan
+
+| Hal | Permensos 3/2025 | FAQ Perlinsos |
+|---|---|---|
+| Sanggah | Istilahnya tidak ditemukan; yang diatur "Proses Usulan Data" | Sanggah desil dan sanggah administrasi |
+| Penentu hasil | Verifikasi oleh PSKS, pemda, dan/atau musyawarah | Sistem dan mekanisme verifikasi data; Agen dan pemda tidak menentukan |
+| Batas pengajuan | Tidak diatur; tata cara ditetapkan Menteri (Pasal 12) | Satu kali per KK per periode |
+| Lama proses | Tidak diatur | Desil seketika; data administrasi bisa perlu verifikasi |
+| Verifikasi wajah, portal Perlinsos | Tidak disebut | Wajib dalam alur |
+
+Perbedaan ini **belum tentu pertentangan**: FAQ menggambarkan uji coba, yang diberitakan berdasar Kepmensos 105/HUK/2026, dan tata cara turunan Pasal 12 belum diperiksa.
+
+### Hal lain yang relevan
+
+- Kriteria penerima ditetapkan Menteri (Pasal 13 ayat 2); Permensos ini tidak memuatnya.
+- Calon penerima disesuaikan dengan kuota (Pasal 17), sehingga layak tidak sama dengan menerima.
+- Penggunaan DTSEN dapat dikecualikan, antara lain saat bencana atau atas arahan Presiden (Pasal 16 ayat 2).
+
+### Perlu dicari
+
+1. Peraturan atau keputusan tentang tata cara usulan dan verifikasi (Pasal 12).
+2. Naskah Kepmensos 105/HUK/2026.
+3. Aturan tentang kriteria penerima PKH dan sembako.
