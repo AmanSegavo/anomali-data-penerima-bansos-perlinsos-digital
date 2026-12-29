@@ -7,9 +7,9 @@ Dokumen ini mencatat apa yang dikerjakan di setiap tahap, bukti nyata yang sudah
 | Tahap | Status | Bukti |
 |---|---|---|
 | Tahap 0 — Orientasi & verifikasi awal | selesai | Baca seluruh struktur & kode; `pytest` **9 passed** (Python 3.12.16 env `perlinsos`); 13/13 hash `docs/manifes_sumber.csv` cocok |
-| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
-| Tahap 2 — Konsistensi dokumen | selesai | `README.md` dan `docs/01-research-plan.md` diperbarui & dicocokkan dengan `git ls-files`; 12/12 tautan lokal di `README.md` valid (commit `1ccf8c2`) |
-| Tahap 3 — Regulasi resmi | belum mulai | Draf awal sudah ada di [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) |
+| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Inventaris kini 12 baris; hash 6 baris tambahan belum diperiksa ulang. Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
+| Tahap 2 — Konsistensi dokumen | selesai | `README.md` dan `docs/01-research-plan.md` diperbarui & dicocokkan dengan `git ls-files`; 12/12 tautan lokal di `README.md` valid (commit `c19d745`) |
+| Tahap 3 — Regulasi resmi | sebagian | [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) diperbarui 29 Des; sejumlah naskah belum ditemukan atau belum dibaca |
 | Tahap 4 — Audit, penyaluran, dan pendaftaran | belum mulai | Belum ada data per provinsi untuk H2 |
 | Tahap 5 — Analisis lanjutan dan laporan | belum mulai | — |
 
@@ -55,7 +55,7 @@ git log --oneline -20
 conda activate perlinsos
 python -B -m pytest -p no:cacheprovider tests
 ```
-Keluaran yang diharapkan: `9 passed` dari `pytest`.
+Keluaran yang diharapkan: `13 passed` dari `pytest` (saat Tahap 0 dikerjakan masih 9).
 
 ### 6. Belum selesai atau terhambat
 - Pemeriksaan isi database PostgreSQL `perlinsos` belum dilakukan (Docker daemon tidak berjalan/tidak terhubung di sesi ini).
@@ -101,6 +101,8 @@ Menyimpan salinan sah (tanpa login) dari halaman publik resmi Perlinsos Digital 
   - Kata `IKD` (37 kali), `piloting` (10 kali), `sanggah` (72 kali), `desil` (4 kali), dan `Agen` (77 kali) muncul di teks terlihat; istilah `105/HUK/2026` dan `Permensos` muncul **0 kali** di teks terlihat FAQ.
   - **Keterbatasan:** `scripts/arsip_halaman.py` hanya menyimpan HTML dari server (`urllib.request`). Gambar, CSS, file JavaScript eksternal, dan tampilan interaktif/konten yang baru dirender oleh browser setelah JavaScript berjalan **tidak ikut terarsip**. Selain itu, karena token Cloudflare/CSRF berubah di setiap kunjungan, perbandingan hash file mentah saja tidak bisa dipakai untuk menyimpulkan bahwa isi informasi berubah.
 
+**Tambahan setelah catatan di atas (29 Desember 2026):** dua putaran arsip lagi (15:41 dan 19:57) membuat inventaris berisi 12 baris. Antara kedua putaran itu, teks terlihat ketiga halaman sama, dan data Next.js kedua halaman Perlinsos juga sama. Keutuhan hash seluruh file dapat diperiksa dengan `python -B scripts/banding_arsip.py`.
+
 ### 4. Artinya dalam bahasa awam, dan apa yang TIDAK bisa disimpulkan
 Kita berhasil mengamankan "potret resmi" ketiga halaman sebelum pergantian tahun 2026 ke 2027, dan semua file utuh (sidik jari SHA-256 cocok). Antara 28 dan 29 Desember 2026 **tidak ada perubahan isi teks** yang terlihat bagi pengunjung umum — perbedaan hash mentah hanya karena kode teknis otomatis server (keamanan/CSRF dan Cloudflare).
 
@@ -125,16 +127,16 @@ bad = [r["id_bukti"] for r in rows if hashlib.sha256(Path(r["file"]).read_bytes(
 print(f"Total baris: {len(rows)}, gagal: {len(bad)}", bad)
 '
 ```
-Keluaran yang diharapkan: `Total baris: 6, gagal: 0 []`.
+Keluaran yang diharapkan: `Total baris: 12, gagal: 0 []` (saat Tahap 1 dikerjakan masih 6 baris).
 
 ### 6. Belum selesai atau terhambat
-- **Wajib diulang setelah 31 Desember 2026** (misalnya 1–3 Januari 2027): jalankan ulang `python -B scripts/arsip_halaman.py`, verifikasi SHA-256, lalu bandingkan teks terlihat dan JSON `__NEXT_DATA__` FAQ sebelum vs sesudah 31 Desember 2026.
+- **Wajib diulang setelah 31 Desember 2026** (misalnya 1–3 Januari 2027): jalankan ulang `python -B scripts/arsip_halaman.py`, lalu `python -B scripts/banding_arsip.py --batas 2027-01-01` untuk memeriksa SHA-256 dan membandingkan teks terlihat serta `__NEXT_DATA__` sebelum vs sesudah 31 Desember 2026.
 - Status Tahap 1 karena itu masih **`sebagian`** (bagian sebelum batas waktu selesai; bagian sesudah batas waktu menunggu tanggal).
 - Arsip visual (PDF/SingleFile) untuk menangkap tampilan hasil render JavaScript dan gambar belum dibuat.
 
 ### 7. Hash commit lokal
-- `b1e2804` — `docs: arsip halaman resmi 29 Desember 2026` (`docs/inventaris_bukti.csv`).
-- Commit dokumentasi Tahap 0–1: `3420d64` — `docs: tambah catatan pengerjaan dan glosarium tahap 0-1` (`docs/04-catatan-pengerjaan.md` dan `docs/05-glosarium-dan-tanya-jawab.md`).
+- `4eda7be` — `docs: arsip halaman resmi 29 Desember 2026` (`docs/inventaris_bukti.csv`).
+- Commit dokumentasi Tahap 0–1: `eb20586` — `docs: tambah catatan pengerjaan dan glosarium tahap 0-1` (`docs/04-catatan-pengerjaan.md` dan `docs/05-glosarium-dan-tanya-jawab.md`).
 
 ---
 
@@ -167,7 +169,7 @@ Menyelaraskan `README.md` dan `docs/01-research-plan.md` dengan kondisi repo yan
 
 ### 5. Cara memeriksa sendiri
 ```bash
-git show --stat 1ccf8c2
+git show --stat c19d745
 python3 -B -c '
 import re; from pathlib import Path
 links = re.findall(r"\]\(([^)#]+)\)", Path("README.md").read_text(encoding="utf-8"))
@@ -181,5 +183,5 @@ Keluaran yang diharapkan: daftar kosong `[]`.
 - File lokal `data/raw/jumlah-penerima-bantuan-sosial-di-kelurahan-purwotengah-per-oktober-2022.xlsx` tetap dibiarkan di luar manifes dan pipeline.
 
 ### 7. Hash commit lokal
-- `1ccf8c2` — `docs: selaraskan README dan rencana penelitian bagian 11` (`README.md`, `docs/01-research-plan.md`).
+- `c19d745` — `docs: selaraskan README dan rencana penelitian bagian 11` (`README.md`, `docs/01-research-plan.md`).
 - Pembaruan dokumen `docs/04-catatan-pengerjaan.md` ini di-commit tepat setelahnya (cek lewat `git log --oneline -3`).

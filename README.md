@@ -40,6 +40,7 @@ anomali-data-penerima-bansos-perlinsos-digital/
 │
 ├── scripts/
 │   ├── arsip_halaman.py                 # Pengarsip halaman publik tanpa login
+│   ├── banding_arsip.py                 # Pemeriksa keutuhan dan pembanding arsip halaman
 │   ├── buat_manifes.py                  # Pencatat asal dan SHA-256 data mentah
 │   ├── cek_kualitas.py                  # Pemeriksa kualitas hasil pipeline dan manifes
 │   ├── muat_postgres.py                 # Generator SQL pemuatan data ke PostgreSQL
@@ -56,6 +57,7 @@ anomali-data-penerima-bansos-perlinsos-digital/
 │
 ├── tests/
 │   ├── test_arsip.py                    # Tes otomatis skrip arsip (tanpa jaringan)
+│   ├── test_banding.py                  # Tes pembanding arsip (halaman tiruan)
 │   └── test_pipeline.py                 # Tes otomatis pipeline ETL (data tiruan)
 │
 ├── .dockerignore                        # Docker build exclusions
@@ -111,10 +113,10 @@ Setiap sumber dicatat asal, tanggal perolehan, dan status verifikasinya. Data pr
 ### Phase 3 — Data Engineering
 - [x] Menyiapkan lingkungan Apache Airflow menggunakan Docker.
 - [x] Membuat DAG awal dan memastikan DAG terdeteksi Airflow.
-- [x] Menyelesaikan dan menguji pipeline ETL BPS (`pytest`: 9 passed).
+- [x] Menyelesaikan dan menguji pipeline ETL BPS (`pytest`: 13 passed).
 - [x] Menerapkan validasi kualitas dan konsistensi data ([scripts/cek_kualitas.py](scripts/cek_kualitas.py)).
 - [ ] Mengintegrasikan dataset dari berbagai sumber (saat ini baru mengintegrasikan 2 indikator BPS).
-- [x] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL (skema & generator SQL ada di [sql/001_schema.sql](sql/001_schema.sql) dan [scripts/muat_postgres.py](scripts/muat_postgres.py)).
+- [ ] Menyimpan hasil pengolahan dalam CSV, Parquet, dan PostgreSQL (CSV dan Parquet sudah; skema dan generator SQL ada di [sql/001_schema.sql](sql/001_schema.sql) dan [scripts/muat_postgres.py](scripts/muat_postgres.py), isi database belum diperiksa ulang).
 
 ### Phase 4 — Analysis and Verification
 - [x] Exploratory Data Analysis (EDA) ([notebooks/01_eda.ipynb](notebooks/01_eda.ipynb)).
