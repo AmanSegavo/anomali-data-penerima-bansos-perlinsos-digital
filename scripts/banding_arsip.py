@@ -6,6 +6,8 @@ sebelum tanggal itu lawan arsip terakhir pada atau sesudahnya (waktu WIB).
 Yang dibandingkan hanya teks terlihat dan data Next.js (__NEXT_DATA__ props);
 gambar dan file JavaScript luar tidak ikut.
 """
+from __future__ import annotations
+
 import argparse
 import csv
 import hashlib
