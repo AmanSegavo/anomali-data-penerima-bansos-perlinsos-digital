@@ -1,7 +1,7 @@
 # Rencana Penelitian: Ketepatan Sasaran dan Akses Bantuan Sosial pada Perlinsos Digital
 
 **Tanggal mulai:** 26 Desember 2026
-**Status:** Perencanaan dan pemetaan data
+**Status:** Berjalan — ETL BPS, EDA, uji H1, dan arsip awal halaman resmi selesai; telaah regulasi dan pencarian data per provinsi masih berlangsung
 
 ---
 
@@ -171,7 +171,7 @@ Setiap kesimpulan harus menyebutkan sumber pendukung, metode pemeriksaan, tingka
 
 Analisis utama memakai tingkat provinsi: kemiskinan 2020–2026 dan akses internet 2020–2025.
 
-- Analisis Banyuwangi memerlukan data tingkat kabupaten.
+- Pendalaman kabupaten/kota (bila dipilih berdasarkan temuan antarprovinsi dan ketersediaan data) memerlukan data tingkat kabupaten/kota.
 - Data sebelum dan sesudah implementasi harus mengikuti periode penerapan yang dapat dibuktikan.
 - Perbedaan definisi, unit, dan metode antarperiode harus didokumentasikan.
 
