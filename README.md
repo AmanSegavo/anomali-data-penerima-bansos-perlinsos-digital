@@ -5,7 +5,7 @@ Kajian ketepatan sasaran dan akses bantuan sosial pada Perlinsos Digital di Indo
 
 Perlinsos Digital bertujuan membuat bantuan sosial lebih tepat sasaran. Proyek ini menguji sejauh mana tujuan itu tercapai berdasarkan dokumen dan data publik, siapa yang terbantu atau terkendala, dan apa keterbatasan informasi yang tersedia.
 
-**Status saat ini:** pipeline ETL BPS, EDA (`notebooks/01_eda.ipynb`), arsip awal halaman resmi (sebelum 31 Desember 2026), dan pengujian H1 ([docs/02-hasil-h1.md](docs/02-hasil-h1.md)) sudah selesai. Hasil awal menunjukkan **H1 didukung pada 6 dari 6 tahun (2020–2025)**: provinsi dengan persentase penduduk miskin lebih tinggi cenderung memiliki persentase rumah tangga pengakses internet lebih rendah. Temuan ini adalah **korelasi antarprovinsi**, **bukan** bukti salah sasaran bantuan sosial dan tidak menunjukkan hubungan sebab-akibat. Pengujian H2, telaah regulasi lanjutan, dan arsip sesudah 31 Desember 2026 masih menunggu tahap berikutnya. Ringkasan progres lengkap tercatat di [docs/04-catatan-pengerjaan.md](docs/04-catatan-pengerjaan.md).
+**Status saat ini:** pipeline ETL BPS, EDA (`notebooks/01_eda.ipynb`), arsip awal halaman resmi (sebelum 31 Desember 2026), dan pengujian H1 ([docs/02-hasil-h1.md](docs/02-hasil-h1.md)) sudah selesai. Hasil awal menunjukkan **H1 didukung pada 6 dari 6 tahun (2020–2025)**: provinsi dengan persentase penduduk miskin lebih tinggi cenderung memiliki persentase rumah tangga pengakses internet lebih rendah. Temuan ini adalah **korelasi antarprovinsi**, **bukan** bukti salah sasaran bantuan sosial dan tidak menunjukkan hubungan sebab-akibat. Telaah regulasi resmi, ringkasan pembanding internasional, dan pemeriksaan pasif atas skrip halaman publik sudah tercatat sebagai draf di [docs/03-regulasi-dan-alur.md](docs/03-regulasi-dan-alur.md). Sejumlah naskah belum ditemukan atau baru diketahui judulnya. Pengujian H2, data penyaluran, temuan audit, analisis anomali, laporan akhir, dan arsip sesudah 31 Desember 2026 belum dikerjakan. Ringkasan progres lengkap tercatat di [docs/04-catatan-pengerjaan.md](docs/04-catatan-pengerjaan.md).
 
 ## Research Purposes
 
@@ -29,7 +29,7 @@ anomali-data-penerima-bansos-perlinsos-digital/
 ├── docs/
 │   ├── 01-research-plan.md              # Rencana, hipotesis, etika, dan metodologi
 │   ├── 02-hasil-h1.md                   # Hasil pengujian H1 (korelasi antarprovinsi)
-│   ├── 03-regulasi-dan-alur.md          # Draf awal regulasi dan alur Perlinsos Digital
+│   ├── 03-regulasi-dan-alur.md          # Regulasi, alur, pembanding, dan pemeriksaan pasif (draf)
 │   ├── 04-catatan-pengerjaan.md         # Log pengerjaan per tahap dan bukti verifikasi
 │   ├── 05-glosarium-dan-tanya-jawab.md  # Glosarium istilah dan tanya jawab wawancara
 │   ├── inventaris_bukti.csv             # Daftar URL, waktu akses, dan SHA-256 arsip halaman
@@ -99,12 +99,12 @@ Setiap sumber dicatat asal, tanggal perolehan, dan status verifikasinya. Data pr
 - [x] Inisialisasi repository dan struktur proyek.
 - [x] Penyusunan draf awal rencana penelitian.
 - [x] Penyempurnaan metodologi penelitian dan klasifikasi bukti ([docs/01-research-plan.md](docs/01-research-plan.md) bagian 2, 6, 8–10).
-- [ ] Pengumpulan regulasi dan pemetaan alur bisnis Perlinsos Digital (draf awal ada di [docs/03-regulasi-dan-alur.md](docs/03-regulasi-dan-alur.md); sejumlah naskah resmi belum ditemukan/dibaca).
+- [ ] Pengumpulan regulasi dan pemetaan alur bisnis Perlinsos Digital (draf di [docs/03-regulasi-dan-alur.md](docs/03-regulasi-dan-alur.md); aturan turunan Pasal 12 Permensos 3/2025 dan dasar penerapan nasional belum ditemukan).
 
 ### Phase 2 — Data Acquisition
 - [x] Pengumpulan dataset awal BPS tingkat provinsi: kemiskinan (2020–2026) dan akses internet (2020–2025), disimpan secara lokal dan tercatat di [docs/manifes_sumber.csv](docs/manifes_sumber.csv).
 - [ ] Pengumpulan data penyaluran, kuota, jumlah KPM, dan realisasi anggaran.
-- [ ] Pengumpulan dokumen audit dan regulasi pendukung (Permensos 3/2025 sudah dibaca; naskah lainnya belum lengkap).
+- [ ] Pengumpulan dokumen audit dan regulasi pendukung (regulasi: Inpres 4/2025, Permensos 3/2025, Permensos 8/2026, Permensos 4/2023, dan UU 27/2022 tercatat sudah dibaca, sebagian hanya pasal inti; dokumen audit belum dikumpulkan).
 - [ ] Pengumpulan dan dokumentasi bukti sumber terbuka yang relevan.
 - [ ] Observasi digital berkala atas laman, dokumen, dan arsip publik (arsip awal sebelum 31 Desember 2026 sudah tercatat di [docs/inventaris_bukti.csv](docs/inventaris_bukti.csv); perbandingan sesudahnya belum dilakukan).
 
