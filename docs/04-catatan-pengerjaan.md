@@ -8,7 +8,7 @@ Dokumen ini mencatat apa yang dikerjakan di setiap tahap, bukti nyata yang sudah
 |---|---|---|
 | Tahap 0 — Orientasi & verifikasi awal | selesai | Baca seluruh struktur & kode; `pytest` **9 passed** (Python 3.12.16 env `perlinsos`); 13/13 hash `docs/manifes_sumber.csv` cocok |
 | Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
-| Tahap 2 — Konsistensi dokumen | belum mulai | Menunggu persetujuan pengguna |
+| Tahap 2 — Konsistensi dokumen | selesai | `README.md` dan `docs/01-research-plan.md` diperbarui & dicocokkan dengan `git ls-files`; 12/12 tautan lokal di `README.md` valid (commit `1ccf8c2`) |
 | Tahap 3 — Regulasi resmi | belum mulai | Draf awal sudah ada di [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) |
 | Tahap 4 — Audit, penyaluran, dan pendaftaran | belum mulai | Belum ada data per provinsi untuk H2 |
 | Tahap 5 — Analisis lanjutan dan laporan | belum mulai | — |
@@ -134,4 +134,52 @@ Keluaran yang diharapkan: `Total baris: 6, gagal: 0 []`.
 
 ### 7. Hash commit lokal
 - `b1e2804` — `docs: arsip halaman resmi 29 Desember 2026` (`docs/inventaris_bukti.csv`).
-- Commit dokumentasi Tahap 0–1 (`docs/04-catatan-pengerjaan.md` dan `docs/05-glosarium-dan-tanya-jawab.md`) dilakukan tepat setelah file ini ditulis (dapat dilihat dengan `git log --oneline -3`).
+- Commit dokumentasi Tahap 0–1: `3420d64` — `docs: tambah catatan pengerjaan dan glosarium tahap 0-1` (`docs/04-catatan-pengerjaan.md` dan `docs/05-glosarium-dan-tanya-jawab.md`).
+
+---
+
+## TAHAP 2 — Merapikan konsistensi dokumen
+
+### 1. Tujuan
+Menyelaraskan `README.md` dan `docs/01-research-plan.md` dengan kondisi repo yang sebenarnya agar tidak membingungkan pembaca/pewawancara, tanpa melebih-lebihkan temuan atau mencentang item yang belum ada buktinya.
+
+### 2. Yang dilakukan
+- Memeriksa daftar file terlacak dengan `git ls-files | sort`.
+- Memperbarui [README.md](../README.md):
+  - Mengubah kalimat status di bagian *Background* agar mencerminkan hasil awal H1 dengan hati-hati (korelasi antarprovinsi, **bukan** bukti salah sasaran dan bukan sebab-akibat).
+  - Memperbarui *Repository Structure* sesuai file aktual di `git ls-files` (ditambah catatan `data/bukti/` lokal).
+  - Memperbarui checklist *Stages of Work*: mencentang penyempurnaan metodologi/klasifikasi bukti (bukti: `docs/01-research-plan.md` bagian 2, 6, 8–10) dan menambahkan item terpisah khusus `Pengujian H1` di Phase 4, sambil membiarkan item regulasi penuh, data penyaluran, H2, ketepatan sasaran, dan pelaporan tetap `[ ]`.
+  - Merapikan baris kosong berlebih di Phase 2 dan menambahkan newline di akhir file.
+- Memperbarui [docs/01-research-plan.md](../docs/01-research-plan.md):
+  - Memperbarui baris **Status** di header.
+  - Mengganti kalimat `"Analisis Banyuwangi memerlukan data tingkat kabupaten."` di bagian 11 menjadi opsi **(b)** atas persetujuan pengguna: `"Pendalaman kabupaten/kota (bila dipilih berdasarkan temuan antarprovinsi dan ketersediaan data) memerlukan data tingkat kabupaten/kota."`
+- Memverifikasi semua tautan markdown lokal di `README.md` menggunakan skrip Python.
+
+### 3. Hasil
+- `12` tautan lokal di `README.md` dicek: **0 tautan hilang**.
+- Semua item checklist bertanda `[x]` memiliki bukti file di repo (dan `pytest`: 9 passed).
+- `README.md` dan `docs/01-research-plan.md` kini konsisten secara cakupan wilayah (nasional 38 provinsi) dan klaim temuan (H1 = korelasi antarprovinsi, bukan bukti salah sasaran).
+
+### 4. Artinya dalam bahasa awam, dan apa yang TIDAK bisa disimpulkan
+"Halaman depan" proyek sekarang jujur dan sesuai isi repo. Orang yang membuka GitHub (atau pewawancara) langsung melihat progres nyata sekaligus batasan yang jelas.
+
+**Yang TIDAK bisa disimpulkan:** memperbarui checklist tidak menambah data baru. H2, data penyaluran/anggaran, audit *inclusion/exclusion error*, serta regulasi turunan tetap belum selesai dan tetap tidak dicentang.
+
+### 5. Cara memeriksa sendiri
+```bash
+git show --stat 1ccf8c2
+python3 -B -c '
+import re; from pathlib import Path
+links = re.findall(r"\]\(([^)#]+)\)", Path("README.md").read_text(encoding="utf-8"))
+print([l for l in links if not l.startswith("http") and not Path(l).exists()])
+'
+```
+Keluaran yang diharapkan: daftar kosong `[]`.
+
+### 6. Belum selesai atau terhambat
+- Folder `notebooks/.virtual_documents/` belum masuk `.gitignore` (dibiarkan sampai ada keputusan pengguna).
+- File lokal `data/raw/jumlah-penerima-bantuan-sosial-di-kelurahan-purwotengah-per-oktober-2022.xlsx` tetap dibiarkan di luar manifes dan pipeline.
+
+### 7. Hash commit lokal
+- `1ccf8c2` — `docs: selaraskan README dan rencana penelitian bagian 11` (`README.md`, `docs/01-research-plan.md`).
+- Pembaruan dokumen `docs/04-catatan-pengerjaan.md` ini di-commit tepat setelahnya (cek lewat `git log --oneline -3`).
