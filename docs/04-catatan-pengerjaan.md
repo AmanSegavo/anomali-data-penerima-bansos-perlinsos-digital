@@ -7,7 +7,7 @@ Dokumen ini mencatat apa yang dikerjakan di setiap tahap, bukti nyata yang sudah
 | Tahap | Status | Bukti |
 |---|---|---|
 | Tahap 0 — Orientasi & verifikasi awal | selesai | Baca seluruh struktur & kode; `pytest` **9 passed** (Python 3.12.16 env `perlinsos`); 13/13 hash `docs/manifes_sumber.csv` cocok |
-| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Inventaris kini 12 baris; hash 6 baris tambahan belum diperiksa ulang. Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
+| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Inventaris kini 12 baris; 12/12 hash cocok menurut `scripts/banding_arsip.py` (29 Des 2026). Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
 | Tahap 2 — Konsistensi dokumen | selesai | `README.md` dan `docs/01-research-plan.md` diperbarui & dicocokkan dengan `git ls-files`; 12/12 tautan lokal di `README.md` valid (commit `c19d745`) |
 | Tahap 3 — Regulasi resmi | sebagian | [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) diperbarui 29 Des; sejumlah naskah belum ditemukan atau belum dibaca |
 | Tahap 4 — Audit, penyaluran, dan pendaftaran | belum mulai | Belum ada data per provinsi untuk H2 |
