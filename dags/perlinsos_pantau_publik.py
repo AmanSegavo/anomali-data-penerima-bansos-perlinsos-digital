@@ -70,7 +70,7 @@ def perlinsos_pantau_publik():
 
     @task(task_id="kelompokkan_sumber")
     def kelompokkan_sumber() -> list[dict]:
-        params = get_current_context()["params"]
+        params = get_current_context().get("params") or {}
         raw_cfg = params.get("extra_config_path") or ""
         config_path = Path(raw_cfg) if raw_cfg else None
         selected = params.get("kelompok") or None
@@ -85,7 +85,7 @@ def perlinsos_pantau_publik():
 
     @task(task_id="pantau_kelompok", max_active_tis_per_dag=2)
     def pantau_kelompok(batch: dict) -> dict:
-        params = get_current_context()["params"]
+        params = get_current_context().get("params") or {}
         return ps.monitor_sources(
             sources=batch["sources"],
             out_dir=ps.DEFAULT_OUT_DIR,
@@ -106,7 +106,7 @@ def perlinsos_pantau_publik():
 
     batches = kelompokkan_sumber()
     hasil = pantau_kelompok.expand(batch=batches)
-    gabungkan_dan_laporkan(hasil)
+    gabungkan_dan_laporkan(hasil)  # type: ignore[arg-type]
 
 
 perlinsos_pantau_publik()

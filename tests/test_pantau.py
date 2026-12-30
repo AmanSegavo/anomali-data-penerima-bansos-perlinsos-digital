@@ -5,6 +5,7 @@ import csv
 import json
 import sys
 import urllib.error
+from email.message import Message
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -113,7 +114,7 @@ def test_dry_run_dan_http_403(tmp_path, monkeypatch):
     )
 
     def raise_403(url, timeout=45, max_bytes=5 * 1024 * 1024):
-        raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
+        raise urllib.error.HTTPError(url, 403, "Forbidden", Message(), None)
 
     monkeypatch.setattr(ps, "fetch_url", raise_403)
     r_err = ps.monitor_sources(sources, out_dir=tmp_path, delay_seconds=0.0)
