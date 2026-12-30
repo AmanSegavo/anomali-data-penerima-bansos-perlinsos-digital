@@ -247,3 +247,7 @@ pyrightconfig.json
 
 # Salinan bukti (lokal)
 data/bukti/
+
+# Artefak sementara & skrip bantu lokal
+notebooks/.virtual_documents/
+bungkus_json.py
