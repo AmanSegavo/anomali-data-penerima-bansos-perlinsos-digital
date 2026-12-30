@@ -1,6 +1,6 @@
 # Regulasi, Sumber Internasional, Forensik Pasif, dan Alur Perlinsos Digital
 
-Tanggal akses awal: 28 Desember 2026. Diperbarui (Tahap 3): 29 Desember 2026.
+Tanggal akses awal: 28 Desember 2026. Diperbarui: 29 & 30 Desember 2026.
 
 Semua status bacaan dibedakan secara tegas: **naskah resmi sudah dibaca (PDF)**, **baru metadata/daftar BAB yang dibaca**, **hanya dari berita/sumber sekunder**, atau **belum ditemukan**.
 
@@ -84,7 +84,7 @@ Sumber versi B: https://journalarta.com/news/2026/12/24/cara-daftar-perlinsos-di
 
 ## 5. Permensos 3/2025 dibandingkan dengan FAQ Perlinsos
 
-Naskah: https://peraturan.bpk.go.id/Download/384887/permensos-no-3-tahun-2025.pdf (dibaca 28 Desember 2026). Status perubahan atau pencabutan sesudahnya belum diperiksa.
+Naskah: https://peraturan.bpk.go.id/Download/384887/permensos-no-3-tahun-2025.pdf (dibaca 28 Desember 2026). Per 29 Des 2026 status di JDIH BPK masih **Berlaku** (SHA-256 PDF lokal belum dicatat).
 
 ### Alur usulan data menurut Permensos
 
@@ -150,3 +150,16 @@ Pemeriksaan dilakukan **secara pasif dan sah** hanya pada artefak HTML publik ya
    - Layanan/skrip eksternal terdeteksi: **Plausible Analytics (`analytic.kemsos.net`)**, **UserWay Accessibility Widget (`cdn.userway.org`)**, **Sociomile Live Chat (`chat.sociomile.com/6abd3eb90de3aa91408eb350?wbia=userPhone::userName`)**, dan **Cloudflare** (Rocket Loader + Beacon).
 
 **Yang TIDAK boleh disimpulkan:** temuan skrip pihak ketiga asing (GA4, Cloudflare, UserWay, Sociomile) **bukan** bukti kebocoran data pribadi atau pelanggaran UU 27/2022. Itu adalah **fakta teknis pemuatan skrip** yang relevan sebagai bahan pertanyaan audit tata kelola privasi: data teknis apa saja yang dikirim ke layanan pihak ketiga, apakah sudah ada pemberitahuan/persetujuan pengguna, dan bagaimana kesesuaiannya dengan syarat transfer data lintas batas (**Pasal 56 UU 27/2022**).
+
+---
+
+## 8. Putusan MK terkait UU PDP & Regulasi Tambahan (Diperbarui 30 Des 2026)
+
+| Dokumen | Status & temuan relevan | URL resmi |
+|---|---|---|
+| **Putusan MK 151/PUU-XXII/2024** (30 Jul 2025) | **Duduk perkara hlm. 1–24 terbaca dari PDF; amar & tanggal terkonfirmasi lintas sumber.** Kata *"dan"* pada **Pasal 53 ayat (1) huruf b UU 27/2022** dimaknai **"dan/atau"** — cukup memenuhi **1 kriteria** (pelayanan publik, skala besar, *atau* data spesifik/biometrik skala besar) sudah wajib menunjuk **PPDP/DPO**. | https://peraturan.bpk.go.id/DownloadUjiMateri/218/putusan_mkri_151_PUU-XXII_2024.pdf |
+| **Putusan MK 284/PUU-XXIII/2025** (2 Mar 2026) | **Hanya ikhtisar/sumber sekunder (PDF penuh belum dibaca).** Menolak uji materi Pasal 20 ayat (2) huruf a UU 27/2022; menegaskan persetujuan sah harus transparan sesuai Pasal 21–23. | https://s.mkri.id/public/content/persidangan/putusan/putusan_mkri_13917_1772423514.pdf |
+| **Peraturan BPS Nomor 6 Tahun 2025** | **Baru dirujuk Ombudsman Babel (naskah resmi belum ditemukan).** Disebut mengatur pengelolaan dan pemeringkatan desil DTSEN. | Belum tersedia |
+
+**Pertanyaan uji lanjutan:** apakah pengelola Perlinsos Digital sudah memublikasikan penunjukan & kontak PPDP/DPO sesuai Pasal 53 UU PDP pasca Putusan MK 151/PUU-XXII/2024?
+*(Catatan tambahan dari pemberitaan 30 Des 2026 — belum diverifikasi: terdapat juga konflik tanggal peluncuran `2 Sep`/`10 Nov`/`9 Des`/`10 Des 2026` serta cakupan `43`/`154`/`514` kab/kota; rujukan putusan MK 133/PUU-XXIV/2026 & 102/PUU-XXIV/2026 belum diverifikasi dari PDF asli.)*

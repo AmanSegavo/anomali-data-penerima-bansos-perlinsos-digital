@@ -6,8 +6,8 @@ Dokumen ini mencatat apa yang dikerjakan di setiap tahap, bukti nyata yang sudah
 
 | Tahap | Status | Bukti |
 |---|---|---|
-| Tahap 0 — Orientasi & verifikasi awal | selesai | Baca seluruh struktur & kode; `pytest` **9 passed** (Python 3.12.16 env `perlinsos`); 13/13 hash `docs/manifes_sumber.csv` cocok |
-| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** selesai (28 & 29 Des 2026, 6/6 hash `docs/inventaris_bukti.csv` cocok, teks terlihat identik). Inventaris kini 12 baris; 12/12 hash cocok menurut `scripts/banding_arsip.py` (29 Des 2026). Arsip **sesudah 31 Des 2026** menunggu tanggal lewat |
+| Tahap 0 — Orientasi & verifikasi awal | selesai | Baca seluruh struktur & kode; saat orientasi `pytest` **9 passed** (Python 3.12.16 env `perlinsos`), kemudian **13 passed** di Python 3.9.25 env `h8_env` (commit `084f279`); 13/13 hash `docs/manifes_sumber.csv` cocok (cek Tahap 0) |
+| Tahap 1 — Arsip halaman resmi (sebelum & sesudah 31 Des 2026) | sebagian | Arsip **sebelum 31 Des 2026** sudah diambil pada 28, 29, dan 30 Des 2026 (**21 baris** di `docs/inventaris_bukti.csv`); `banding_arsip.py`: **21/21 file cocok** dan teks terlihat/Next.js 29 Des `20:03` → 30 Des `10:56` **sama**. Arsip 31 Des (bila diambil) dan **sesudah 31 Des 2026** menunggu tanggal lewat |
 | Tahap 2 — Konsistensi dokumen | selesai | `README.md` dan `docs/01-research-plan.md` diperbarui & dicocokkan dengan `git ls-files`; 12/12 tautan lokal di `README.md` valid (commit `c19d745`) |
 | Tahap 3 — Regulasi resmi | sebagian | [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) diperbarui 29 Des; sejumlah naskah belum ditemukan atau belum dibaca |
 | Tahap 4 — Audit, penyaluran, dan pendaftaran | belum mulai | Belum ada data per provinsi untuk H2 |
@@ -103,6 +103,24 @@ Menyimpan salinan sah (tanpa login) dari halaman publik resmi Perlinsos Digital 
 
 **Tambahan setelah catatan di atas (29 Desember 2026):** dua putaran arsip lagi (15:41 dan 19:57) membuat inventaris berisi 12 baris. Antara kedua putaran itu, teks terlihat ketiga halaman sama, dan data Next.js kedua halaman Perlinsos juga sama. Keutuhan hash seluruh file dapat diperiksa dengan `python -B scripts/banding_arsip.py`.
 
+### Tambahan 29 Des malam & 30 Des 2026 (commit `dee169e` dan `084f279`)
+
+- **Yang dikerjakan:**
+  - Putaran arsip tambahan 29 Des 2026 pukul `20:03` (2 putaran berselang ~9 detik, 6 baris; commit `dee169e`, total 18 baris).
+  - Putaran arsip 30 Des 2026 pukul `10:56:45–46+07:00` (3 baris baru; commit `084f279`, total **21 baris**):
+    - `data/bukti/B-20261230T105645-0614700f.html` (`31776 byte`)
+    - `data/bukti/B-20261230T105646-b8e6f88c.html` (`222669 byte`)
+    - `data/bukti/B-20261230T105646-572cce84.html` (`55606 byte`)
+  - Verifikasi di env `h8_env` (Python 3.9.25, `pytest-8.4.2`):
+    - `python -B -m pytest -p no:cacheprovider tests` → **`13 passed in 1.39s`** (`test_arsip.py`: 1, `test_banding.py`: 4, `test_pipeline.py`: 8).
+    - `python -B scripts/banding_arsip.py` → **`Keutuhan: 21 dari 21 file cocok`**. Perbandingan `2026-12-29T20:03:35–36+07:00` → `2026-12-30T10:56:45–46+07:00`: ketiga URL teks terlihat **sama**; kedua URL Perlinsos data Next.js **sama** (`cekbansos.kemensos.go.id` tidak memiliki data Next.js).
+- **Cara memeriksanya:**
+  ```bash
+  git log -n 5 --oneline
+  conda activate h8_env
+  python -B -m pytest -p no:cacheprovider tests
+  python -B scripts/banding_arsip.py
+
 ### 4. Artinya dalam bahasa awam, dan apa yang TIDAK bisa disimpulkan
 Kita berhasil mengamankan "potret resmi" ketiga halaman sebelum pergantian tahun 2026 ke 2027, dan semua file utuh (sidik jari SHA-256 cocok). Antara 28 dan 29 Desember 2026 **tidak ada perubahan isi teks** yang terlihat bagi pengunjung umum — perbedaan hash mentah hanya karena kode teknis otomatis server (keamanan/CSRF dan Cloudflare).
 
@@ -139,6 +157,31 @@ Keluaran yang diharapkan: `Total baris: 12, gagal: 0 []` (saat Tahap 1 dikerjaka
 - Commit dokumentasi Tahap 0–1: `eb20586` — `docs: tambah catatan pengerjaan dan glosarium tahap 0-1` (`docs/04-catatan-pengerjaan.md` dan `docs/05-glosarium-dan-tanya-jawab.md`).
 
 ---
+
+## TAHAP 1B — Pemantau otomatis multi-sumber publik & DAG Airflow (30 Des 2026)
+
+### 1. Yang dikerjakan
+- Menambahkan 3 file (stdlib Python 3.9, tanpa menambah dependensi Docker, patuh `robots.txt`, jeda 3 detik/domain, batas 5 MB, tanpa login/data pribadi):
+  - `scripts/pantau_sumber.py` (17 URL publik bawaan di 6 kelompok: `portal_kemensos`, `regulasi_bpk`, `statistik_bps`, `audit_anggaran`, `kajian_independen`, `arsip_web`; opsional tambah URL lewat JSON).
+  - `dags/perlinsos_pantau_publik.py` (Airflow 3.4.1 `airflow.sdk`, jadwal mingguan Senin `06:00 WIB` / `0 6 * * 1`, `catchup=False`, `max_active_runs=1`, bisa dipicu manual dengan parameter `kelompok`, `delay_seconds`, `dry_run`, `extra_config_path`).
+  - `tests/test_pantau.py` (6 tes offline, termasuk uji parsing `urllib.robotparser` per *path*).
+- Memperbaiki bug `robots_cache` yang awalnya menyimpan izin per host (bukan objek `RobotFileParser` per origin); kini aturan `Disallow` dievaluasi per URL/path dengan tetap hanya 1 unduhan `/robots.txt` per origin.
+- Output disimpan lokal di `data/processed/pantau_publik/` (sudah ter-mount read-write di `docker-compose.yaml`; `./docs` dan `./data/bukti` tidak ter-mount ke container Airflow).
+
+### 2. Hasil verifikasi
+- `py_compile`: lolos (Python 3.9.25, env `h8_env`).
+- `pytest -p no:cacheprovider tests`: **`19 passed in 1.30s`** (`test_arsip`: 1, `test_banding`: 4, `test_pantau`: 6, `test_pipeline`: 8).
+- `airflow dags list-import-errors`: `No data found` (0 error). `perlinsos_pantau_publik` terdaftar dengan jadwal `next_dagrun='2026-12-27 23:00:00+00:00'` (= Senin `2026-12-28 06:00:00 WIB`).
+- Uji CLI `--dry-run`: `17 DRY_RUN`. Uji CLI `--kelompok portal_kemensos`: `4 BARU`.
+- Run Airflow (`2026-12-30T11:22:50+07:00`, terpicu saat `unpause`): **`total_sumber: 18`** → **`BARU: 13`**, **`SAMA_ISI: 4`**, **`DIBATASI_ROBOTS: 1`** (placeholder `https://domain-resmi.go.id/path-terverifikasi` di `sumber_tambahan.json`).
+- **13 tautan PDF resmi terdeteksi** dari JDIH BPK, termasuk kandidat baru `https://peraturan.bpk.go.id/DownloadUjiMateri/218/putusan_mkri_151_PUU-XXII_2024.pdf`.
+
+### 3. Cara memeriksa sendiri
+```bash
+python -B -m pytest -p no:cacheprovider tests
+docker compose exec -T airflow-scheduler airflow dags list
+docker compose exec -T airflow-scheduler airflow tasks states-for-dag-run perlinsos_pantau_publik uji_pantau_01
+cat data/processed/pantau_publik/laporan_terakhir.json
 
 ## TAHAP 2 — Merapikan konsistensi dokumen
 
@@ -185,3 +228,37 @@ Keluaran yang diharapkan: daftar kosong `[]`.
 ### 7. Hash commit lokal
 - `c19d745` — `docs: selaraskan README dan rencana penelitian bagian 11` (`README.md`, `docs/01-research-plan.md`).
 - Pembaruan dokumen `docs/04-catatan-pengerjaan.md` ini di-commit tepat setelahnya (cek lewat `git log --oneline -3`).
+
+---
+
+## TAHAP 1B, 3B, 4 & 5A — Arsip 30 Des, Pemantau Airflow, Audit Primer & Anomali Bansos Pangan (30 Des 2026)
+
+### 1. Yang dikerjakan
+- **Arsip 30 Des 2026 (commit `084f279`):** 3 baris baru di `docs/inventaris_bukti.csv` (total **21 baris**); `banding_arsip.py` memverifikasi **21/21 file cocok** dan isi teks terlihat/Next.js `2026-12-29T20:03` → `2026-12-30T10:56` **sama**.
+- **Pemantau otomatis multi-sumber publik & Airflow:** menambahkan `scripts/pantau_sumber.py` (17 URL bawaan, stdlib Python 3.9, patuh `robots.txt` per *path* dengan 1 unduhan per origin, jeda 3 detik/domain, batas 5 MB), `dags/perlinsos_pantau_publik.py` (jadwal Senin `06:00 WIB`, `catchup=False`, `max_active_runs=1`), dan `tests/test_pantau.py`. Memperbaiki bug awal `robots_cache` per host → per origin dengan evaluasi `can_fetch` per *path*.
+- **Pengumpulan & verifikasi sumber primer (37 file baru lokal di `data/raw/`):**
+  - 10 PDF BPK IHPS (2021–I/2026; tanpa 2020 & I/2023). Verifikasi verbatim `IHPS-I-2026.pdf` hlm. 30, 45, 57, 58, 141 dan `ihps_ii_2025_1776926329.pdf` hlm. 197, 203, 214.
+  - 12 PDF APBN KiTa 2026 (tanpa Maret; Februari ada 2 versi berbeda hash). Verifikasi realisasi PKH/Sembako/PBI JKN s.d. 30 Nov 2026 di edisi Desember 2026 hlm. 5–6.
+  - 14 file CSV+XLSX BPS KPM & Anggaran Bansos Pangan (2018–2024).
+- **Deteksi anomali pra-registrasi:** menambahkan `scripts/analisis_bansos_pangan.py` dan `tests/test_bansos_pangan.py` dengan kriteria yang dikunci sebelum melihat hasil (`IQR 1,5×` dan `MAD |Mz| > 3,5` per tahun; label 2018 dipisah).
+- **Dokumentasi:** menambah [06-hasil-bansos-pangan-dan-audit.md](06-hasil-bansos-pangan-dan-audit.md), memperbarui [03-regulasi-dan-alur.md](03-regulasi-dan-alur.md) (+ Putusan MK 151/PUU-XXII/2024 & 284/PUU-XXIII/2025), dan memperbarui dokumen ini. `data/processed/pantau_publik/sumber_tambahan.json` telah mengganti placeholder dengan 2 URL resmi Putusan MK.
+
+### 2. Hasil verifikasi
+- `pytest -p no:cacheprovider tests` (Python 3.9.25, env `h8_env`): **`24 passed in 4.69s`** (`test_arsip`: 1, `test_banding`: 4, `test_bansos_pangan`: 5, `test_pantau`: 6, `test_pipeline`: 8), 0 warning.
+- Airflow `perlinsos_pantau_publik`: 0 import error; jadwal `0 6 * * 1` WIB terkonfirmasi (`next_dagrun='2026-12-27 23:00:00+00:00'`); run manual `uji_pantau_01` berakhir **8/8 `success`** (`11:22:52–11:23:33 WIB`); run otomatis `11:22:50 WIB`: `BARU: 13`, `SAMA_ISI: 4`, `DIBATASI_ROBOTS: 1` (placeholder sebelum diganti).
+- `analisis_bansos_pangan.py`: **`246` baris provinsi-tahun** (`5×34 + 2×38`); **`16` baris** (`7` provinsi unik) berbendera `perlu_diperiksa`, 11 di antaranya dari Tanah Papua. Spearman eksploratif 2020–2024 tidak menunjukkan korelasi monoton kuat terhadap `miskin_persen` maupun `internet_persen`.
+
+### 3. Cara memeriksa sendiri
+- Jalankan `python -B -m pytest -p no:cacheprovider tests` (env `h8_env`)
+- Jalankan `python -B scripts/banding_arsip.py`
+- Jalankan `python -B scripts/analisis_bansos_pangan.py`
+- Jalankan `docker compose exec -T airflow-scheduler airflow tasks states-for-dag-run perlinsos_pantau_publik uji_pantau_01`
+
+### 4. Belum bisa disimpulkan / belum selesai
+- Arsip halaman resmi **sesudah 31 Desember 2026** menunggu 1–3 Januari 2027 (`scripts/banding_arsip.py --batas 2027-01-01`).
+- **H2** tetap **belum bisa diuji** (dataset pendaftaran Perlinsos Digital 38 provinsi belum tersedia).
+- Pemeriksaan ulang isi database PostgreSQL `perlinsos` belum dilakukan.
+- Halaman PDF aktual DTT Belanja Bansos Kemensos di `ihps_ii_2025_1776926329.pdf`, definisi resmi pada `.xlsx` BPS Bansos Pangan 2018–2024, isi penuh Putusan MK 284/PUU-XXIII/2025, aturan turunan Pasal 12 Permensos 3/2025, Perban BPS 6/2025, dan PDF Kepmensos 105/33 belum dibaca.
+- Faktor penyebab bendera anomali (termasuk Papua 2019 `0,1787` → 2020 `1,7586`) belum diverifikasi ke laporan pelaksanaan Kemensos/BPK; **bukan** bukti penyimpangan.
+- Data BPS KPM & Anggaran Bansos Pangan 2025–2026 belum tersedia.
+- Laporan akhir belum ditulis.
