@@ -25,7 +25,10 @@
 - **[hlm. 197]:** temuan terkait ODTBC yang belum menerima PKH (`76,80%`), belum menerima CBP (`30,80%`), dan belum menerima bantuan sosial sama sekali (`21,90%`).
 - **[hlm. 203]:** Kemenko Bidang PM belum menyusun NSPK terkait koordinasi lintas K/L dan integrasi data lintas sektor, khususnya DTSEN.
 - **[hlm. 214] PBI JK (BPJS Kesehatan):** peserta tidak terdapat di SK DTKS, bayi baru lahir >3 bulan tanpa NIK, meninggal, data ganda/pindah segmen, tidak padan Dukcapil, dan terindikasi memiliki kendaraan roda empat → **kelebihan penerimaan iuran `Rp624,24 miliar`** dan **potensi kelebihan penerimaan iuran `Rp1,87 triliun`**.
-- *Keterbatasan:* nomor `211` di daftar isi PDF adalah nomor cetak; halaman PDF aktual bagian DTT Belanja Bansos Kemensos belum dibaca verbatim.
+- **[hlm. PDF 237] DTT Belanja Barang & Belanja Bansos Kemensos (TA 2024 s.d. TW III TA 2025):**
+  - Penetapan & penyaluran **4 jenis bansos tahun 2025 (s.d. TW III)** tidak sesuai kriteria (ASN, keluarga ASN, meninggal, di luar desil 1–5, tidak bertransaksi/tidak terdistribusi 2024–2025) → **terindikasi tidak tepat sasaran `Rp2,03 triliun`**.
+  - Rekomendasi BPK: mekanisme pengendalian kualitas data & penyampaian *ground check*, sanggahan, serta temuan lapangan sebagai umpan balik periodik kepada BPS.
+  - **Penting (larangan penjumlahan ganda):** **jangan** menjumlahkan `Rp2,03 T` (`IHPS-II-2025`) dengan `Rp2,20 T` (`IHPS-I-2026`), karena periode dan cakupan programnya tumpang tindih (s.d. TW III 2025 / 4 jenis vs penuh 2025 / 6 jenis).
 
 ---
 
@@ -57,7 +60,7 @@ Skrip: `scripts/analisis_bansos_pangan.py` · Tes: `tests/test_bansos_pangan.py`
 | 2023 | 2483 | `158fee091d8d1622ea79ec7b41cc3d57f9417623246f3da127a5dfb8b38fc1e4` | `kpm` |
 | 2024 | 2546 | `e371e36269adfd2e280bc37b5abf2b7a6eb2f3773e42851e76ee0339feebe2a8` | `kpm` |
 
-*(File `.xlsx` pendamping 2018–2024 juga tersimpan lokal; URL kanonis tabel BPS perlu dicatat bila diperlukan di manifes terpisah. Definisi resmi BPS pada `.xlsx` belum dibaca ulang baris per baris.)*
+*(Hasil cek `.xlsx` 2018, 2021, 2022, dan 2024: metadata keempat file identik — merujuk Permensos 20/2019 dengan salah ketik `BNPT` — dan tidak mendokumentasikan perubahan satuan akumulasi. Pada **2018**, `realisasi_kpm` mencapai ~7–8× `rencana_kpm` — contoh Aceh `2.725.670` vs `381.450` (`7,15×`), Sumut `8,29×`, Sumbar `8,06×` — yang menjelaskan mengapa `2018` menghasilkan `iqr=0, mad=0`.)*
 
 ### A. Ringkasan Tahunan & Temuan Perubahan Satuan
 Jumlah absolut KPM **tidak boleh** dibandingkan langsung antartahun karena nilai `Rp/KPM` berubah drastis (indikasi perbedaan periode/akumulasi penyaluran, bukan perubahan jumlah penerima unik semata).

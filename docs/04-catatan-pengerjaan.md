@@ -257,8 +257,9 @@ Keluaran yang diharapkan: daftar kosong `[]`.
 ### 4. Belum bisa disimpulkan / belum selesai
 - Arsip halaman resmi **sesudah 31 Desember 2026** menunggu 1–3 Januari 2027 (`scripts/banding_arsip.py --batas 2027-01-01`).
 - **H2** tetap **belum bisa diuji** (dataset pendaftaran Perlinsos Digital 38 provinsi belum tersedia).
-- Pemeriksaan ulang isi database PostgreSQL `perlinsos` belum dilakukan.
-- Halaman PDF aktual DTT Belanja Bansos Kemensos di `ihps_ii_2025_1776926329.pdf`, definisi resmi pada `.xlsx` BPS Bansos Pangan 2018–2024, isi penuh Putusan MK 284/PUU-XXIII/2025, aturan turunan Pasal 12 Permensos 3/2025, Perban BPS 6/2025, dan PDF Kepmensos 105/33 belum dibaca.
+- **Terverifikasi 30 Des 2026:** database PostgreSQL `perlinsos` berisi `dim_provinsi=38`, `sumber_data=13`, `fact_kemiskinan=266`, `fact_akses_internet=266`, `data_quality_audit=70` (cocok 100% dengan pipeline).
+- **Terverifikasi 30 Des 2026:** DTT Belanja Bansos Kemensos di `ihps_ii_2025_1776926329.pdf` berada di **hlm. PDF 237** (`Rp2,03 T` terindikasi tidak tepat sasaran; jangan dijumlahkan dengan `Rp2,20 T` di `IHPS-I-2026`); metadata `.xlsx` BPS 2018/2021/2022/2024 identik (Permensos 20/2019, `BNPT`) dan tidak menjelaskan lonjakan satuan antartahun.
+- **Belum dibaca penuh:** Putusan MK 284/PUU-XXIII/2025, aturan turunan Pasal 12 Permensos 3/2025, Perban BPS 6/2025, dan PDF Kepmensos 105/33.
 - Faktor penyebab bendera anomali (termasuk Papua 2019 `0,1787` → 2020 `1,7586`) belum diverifikasi ke laporan pelaksanaan Kemensos/BPK; **bukan** bukti penyimpangan.
 - Data BPS KPM & Anggaran Bansos Pangan 2025–2026 belum tersedia.
 - Laporan akhir belum ditulis.
